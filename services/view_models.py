@@ -68,6 +68,8 @@ def portfolio_card(item, resolved_img):
         "emoji": item.emoji,
         "technologies": item.technologies or "",
         "link": item.link,
+        "demo_url": getattr(item, "demo_url", None),
+        "price": getattr(item, "price", None),
         "image_url": item.image_url,
         "is_featured": bool(item.is_featured),
         "client_name": item.client_name,

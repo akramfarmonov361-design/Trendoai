@@ -139,7 +139,9 @@
                     {% else %}{{ item.category|capitalize }}
                     {% endif %}
                 </span>
-                {% if item.problem or item.result %}
+                {% if item.price %}
+                <span class="card-price-pill">{{ item.price }}</span>
+                {% elif item.problem or item.result %}
                 <span class="is-66">📊 Case Study</span>
                 {% endif %}
             </div>
@@ -160,14 +162,20 @@
                 {% endif %}
             </div>
 
-            <!-- Action Buttons -->
-            <div class="card-actions-bottom">
-                <a href="{{ url_for('order_page') }}?service={{ item.category }}" class="btn-order">
-                    🚀 Buyurtma berish
+            <!-- Action Buttons (1 o'q bilan 2 quyon) -->
+            {% set live_app_url = item.demo_url or item.link %}
+            <div class="card-actions-bottom dual-card-actions">
+                {% if live_app_url %}
+                <a href="{{ live_app_url }}" target="_blank" rel="noopener" class="btn-live" data-track-view-demo>
+                    {% if 't.me/' in live_app_url %}🤖 Botga kirish{% else %}🚀 Ilovaga kirish{% endif %}
+                </a>
+                {% endif %}
+                <a href="{{ url_for('order_page') }}?service={{ item.category }}&project={{ item.slug }}&title={{ item.title | urlencode }}" class="btn-order">
+                    💼 Buyurtma
                 </a>
                 {% if item.slug %}
                 <a href="{{ url_for('portfolio_item', slug=item.slug) }}" class="btn-detail">
-                    Batafsil ma'lumot →
+                    Batafsil →
                 </a>
                 {% endif %}
             </div>
@@ -542,12 +550,14 @@
         <button class="modal-close" type="button" aria-label="Loyiha oynasini yopish" data-modal-close>&times;</button>
         <div class="modal-layout">
             <div class="modal-image-side">
+                <video id="modalVideo" class="modal-cover-video hidden" controls playsinline preload="metadata"></video>
                 <img id="modalImg" class="modal-cover-img hidden" alt="Loyiha rasmi">
                 <span id="modalEmoji" class="modal-emoji">🚀</span>
                 <div id="modalCategory" class="modal-category-badge">Web Sayt</div>
             </div>
             <div class="modal-info-side">
                 <h2 id="modalTitle">Loyiha Nomi</h2>
+                <div id="modalPrice" class="modal-price-pill hidden"></div>
                 <div id="modalTech" class="modal-tech-list">
                     <!-- Tech badges here -->
                 </div>
@@ -574,12 +584,15 @@
                 <div class="modal-cta-box">
                     <h4>Sizga ham shunday loyiha kerakmi?</h4>
                     <p>Mutaxassislarimiz bilan bog'laning va bepul konsultatsiya oling!</p>
-                    <div class="modal-actions">
-                        <a id="modalOrderBtn" href="{{ url_for('order_page') }}" class="modal-btn order-now">
-                            🚀 Buyurtma berish
+                    <div class="modal-actions dual-modal-actions">
+                        <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="modal-btn modal-live" data-track-view-demo>
+                            🚀 Ilovaga kirish
                         </a>
-                        <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="modal-btn primary">
-                            🌐 Ko'rish
+                        <a id="modalOrderBtn" href="{{ url_for('order_page') }}" class="modal-btn order-now">
+                            💼 Shunday tizim buyurtma qilish
+                        </a>
+                        <a id="modalDetailBtn" href="#" class="modal-btn modal-detail hidden">
+                            📄 To'liq keys & narx
                         </a>
                     </div>
                 </div>

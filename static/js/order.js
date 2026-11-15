@@ -5,6 +5,8 @@
     document.addEventListener('DOMContentLoaded', function () {
         const urlParams = new URLSearchParams(window.location.search);
         const serviceParam = urlParams.get('service');
+        const projectParam = urlParams.get('project');
+        const titleParam = urlParams.get('title');
 
         if (serviceParam) {
             const serviceSelect = document.getElementById('service');
@@ -24,10 +26,18 @@
                 // AddToCart event if coming from service page
                 if (typeof fbq !== 'undefined') {
                     fbq('track', 'AddToCart', {
-                        content_ids: ['service_' + serviceParam.replace('_', '-')],
+                        content_ids: [projectParam ? `portfolio_${projectParam}` : 'service_' + serviceParam.replace('_', '-')],
                         content_type: 'product'
                     });
                 }
+            }
+        }
+
+        const projectLabel = (titleParam || projectParam || '').trim();
+        if (projectLabel) {
+            const messageInput = document.getElementById('message');
+            if (messageInput && !messageInput.value.trim()) {
+                messageInput.value = `Salom! Men "${projectLabel}" loyihasiga o'xshash tizimni o'z biznesim uchun buyurtma qilmoqchiman. Narx va muddat bo'yicha ma'lumot bersangiz.`;
             }
         }
     });

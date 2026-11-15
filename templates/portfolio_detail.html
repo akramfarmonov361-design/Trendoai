@@ -136,19 +136,72 @@
                 </div>
             </header>
 
-            <div class="article-featured-image">
-                {% if item.video_url %}
-                    {% if 'embed' in (item.embed_video_url or '') or 'youtube' in (item.video_url or '') or 'youtu.be' in (item.video_url or '') %}
-                        <div class="video-responsive-wrapper is-68">
-                            <iframe src="{{ item.embed_video_url }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen class="is-69"></iframe>
-                        </div>
+            {% set live_app_url = item.demo_url or item.link %}
+            <section class="dual-funnel-hero" aria-label="Loyiha demosi va buyurtma tanlovi">
+                <div class="dual-funnel-media">
+                    {% if item.video_url %}
+                        {% if 'embed' in (item.embed_video_url or '') or 'youtube' in (item.video_url or '') or 'youtu.be' in (item.video_url or '') %}
+                            <div class="video-responsive-wrapper is-68">
+                                <iframe src="{{ item.embed_video_url }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen class="is-69"></iframe>
+                            </div>
+                        {% else %}
+                            <video src="{{ item.video_url }}" controls playsinline preload="metadata" poster="{{ item.image_url or url_for('static', filename='img/og-image.jpg') }}" class="dual-funnel-video"></video>
+                        {% endif %}
                     {% else %}
-                        <video src="{{ item.video_url }}" controls preload="metadata" class="is-70"></video>
+                        <img src="{{ item.image_url or url_for('static', filename='img/og-image.jpg') }}" alt="{{ item.title }}" class="dual-funnel-img" width="1280" height="720" fetchpriority="high" decoding="async" data-fallback-src="/static/img/og-image.jpg">
                     {% endif %}
-                {% else %}
-                    <img src="{{ item.image_url or url_for('static', filename='img/og-image.jpg') }}" alt="{{ item.title }}" class="main-project-img" width="1280" height="720" fetchpriority="high" decoding="async" data-fallback-src="/static/img/og-image.jpg">
-                {% endif %}
-            </div>
+                </div>
+
+                <div class="dual-funnel-panel">
+                    <div class="df-badge-row">
+                        <span class="df-pill df-pill-ready">🔥 Jonli loyiha & Tayyor tizim</span>
+                        {% if item.video_url %}
+                        <span class="df-pill df-pill-video">🎬 Video Demo</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="df-lead">{{ item.description }}</p>
+
+                    {% if live_app_url %}
+                    <div class="df-track df-track-live">
+                        <div class="df-track-head">
+                            <span class="df-track-num">1</span>
+                            <div>
+                                <h3>Tayyor ilova / xizmatdan foydalanish</h3>
+                                <p>Agar siz mijoz yoki xaridor bo'lsangiz — hoziroq loyihaning ichiga kiring.</p>
+                            </div>
+                        </div>
+                        <a href="{{ live_app_url }}" target="_blank" rel="noopener" class="df-btn df-btn-live" data-track-view-demo>
+                            {% if 't.me/' in live_app_url %}🤖 Telegram bot / kanalga kirish →{% else %}🚀 Ilova / saytga kirish →{% endif %}
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <div class="df-track df-track-order">
+                        <div class="df-track-head">
+                            <span class="df-track-num">{% if live_app_url %}2{% else %}★{% endif %}</span>
+                            <div>
+                                <h3>O'z biznesingiz uchun shunday tizim buyurtma qiling</h3>
+                                <p>Sizning brendingiz, mahsulotingiz va to'lov/CRM tizimingizga moslab tayyorlab beramiz.</p>
+                            </div>
+                        </div>
+                        {% if item.price %}
+                        <div class="df-price-row">
+                            <span class="df-price-label">Taxminiy investitsiya:</span>
+                            <strong class="df-price-value">{{ item.price }}</strong>
+                        </div>
+                        {% endif %}
+                        <div class="df-btn-stack">
+                            <a href="{{ url_for('order_page') }}?service={{ item.category }}&project={{ item.slug }}&title={{ item.title | urlencode }}" class="df-btn df-btn-order">
+                                💼 Biznesim uchun buyurtma berish
+                            </a>
+                            <a href="https://t.me/Akramjon1984?text=Salom%2C%20men%20{{ item.title | urlencode }}%20loyihasiga%20o%27xshash%20tizimni%20biznesim%20uchun%20buyurtma%20qilmoqchi%20edim" target="_blank" rel="noopener" class="df-btn df-btn-tg" data-track-add-to-cart>
+                                💬 Telegramda narxini hisoblatish
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <div class="article-content">
                 <div class="project-brief">
@@ -246,12 +299,12 @@
                             data-track-add-to-cart>
                             <i class="fab fa-telegram-plane"></i> 💬 Telegramda narxini bilish
                         </a>
-                        <a href="{{ url_for('order_page') }}?service={{ item.category }}" class="secondary-btn">
+                        <a href="{{ url_for('order_page') }}?service={{ item.category }}&project={{ item.slug }}&title={{ item.title | urlencode }}" class="secondary-btn">
                             📋 Saytda ariza qoldirish
                         </a>
                         {% if item.demo_url or item.link %}
-                        <a href="{{ item.demo_url or item.link }}" target="_blank" rel="noopener" class="secondary-btn is-73">
-                            🌐 Jonli Demoni Ko'rish
+                        <a href="{{ item.demo_url or item.link }}" target="_blank" rel="noopener" class="secondary-btn is-73" data-track-view-demo>
+                            🚀 Ilovaga kirish
                         </a>
                         {% endif %}
                     </div>

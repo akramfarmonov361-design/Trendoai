@@ -289,3 +289,108 @@
             grid-template-columns: 1fr;
         }
     }
+
+
+/* === DUAL-FUNNEL PORTFOLIO CARDS & VIDEO MODAL === */
+.card-price-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+}
+
+.dual-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.dual-card-actions .btn-live {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24);
+    transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.dual-card-actions .btn-live:hover {
+    transform: translateY(-1px);
+    opacity: 0.95;
+}
+
+.dual-card-actions .btn-order {
+    flex: 1 1 115px;
+}
+
+.modal-cover-video {
+    width: 100%;
+    max-width: 340px;
+    max-height: 480px;
+    aspect-ratio: 9 / 16;
+    object-fit: contain;
+    border-radius: 14px;
+    background: #020617;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.modal-price-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    margin: 6px 0 12px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.dual-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.modal-btn.modal-live {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+}
+
+.modal-btn.modal-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(148, 163, 184, 0.16);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+}
+
+@media (max-width: 640px) {
+    .dual-card-actions .btn-live,
+    .dual-card-actions .btn-order,
+    .dual-card-actions .btn-detail {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}

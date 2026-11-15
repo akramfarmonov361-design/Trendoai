@@ -474,10 +474,18 @@ def migrate_portfolio_images():
             'nova': '/static/img/portfolio/novatech.webp',
             'real-smart': '/static/img/portfolio/real-smart-ai.webp',
             'smart': '/static/img/portfolio/real-smart-ai.webp',
-            'paket': '/static/img/portfolio/paketshop.webp',
             'assistent': '/static/img/portfolio/paketshop-assistent.webp',
+            'assistant': '/static/img/portfolio/paketshop-assistent.webp',
+            'paket': '/static/img/portfolio/paketshop.webp',
             'texno': '/static/img/portfolio/texnomarket.webp',
+            'rusgo': '/static/img/portfolio/rusgo-ai.webp',
             'speak': '/static/img/portfolio/trendospeak.webp',
+            'nurasal': '/static/img/portfolio/nurasal.webp',
+            'nur asal': '/static/img/portfolio/nurasal.webp',
+            'biznes avtomatizator': '/static/img/portfolio/biznes-avtomatizator.webp',
+            'ai news': '/static/img/portfolio/ainews.webp',
+            'aixabar': '/static/img/portfolio/ainews.webp',
+            'biznesxabar': '/static/img/portfolio/biznesxabar.webp',
             'uzum': '/static/img/portfolio/uzum-tezkor.webp',
             'vibe': '/static/img/portfolio/vibecoding.webp',
             'viral': '/static/img/portfolio/viral-video.webp',
@@ -486,12 +494,63 @@ def migrate_portfolio_images():
             'futbol': '/static/img/portfolio/futbol-xabar.webp',
             'shifo': '/static/img/portfolio/trendo-shifo-nur-clinic-ai.webp',
             'sado': '/static/img/portfolio/trendo-mascot-corporate-ai.webp',
+            'ekonazorat': '/static/img/portfolio/ekonazorat.webp',
+            'ekologiya': '/static/img/portfolio/ekonazorat.webp',
+            'social media agent': '/static/img/portfolio/social-media-agent.webp',
+            'business agent': '/static/img/portfolio/trendoai-business-agent.webp',
+            'rustutor': '/static/img/portfolio/rustutor-bot.webp',
+            'vertex ai': '/static/img/portfolio/vertex-tester.webp',
             'trendoai': '/static/img/portfolio/trendoai-uz.webp',
         }
         video_mapping = {
-            'veo': 'https://www.youtube.com/watch?v=kYJvYf2oX2s',
-            'insta-dub': 'https://www.youtube.com/watch?v=ScMzIvxBSi4',
-            'quiz': 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
+            'malika': '/static/videos/paketshop-malika-demo.mp4',
+            'assistant': '/static/videos/paketshop-malika-demo.mp4',
+            'assistent': '/static/videos/paketshop-malika-demo.mp4',
+            'rusgo': '/static/videos/rusgo-demo.mp4',
+            'sado': '/static/videos/sado-ai-demo.mp4',
+            'ekonazorat': '/static/videos/ekonazorat-demo.mp4',
+            'ekologiya': '/static/videos/ekonazorat-demo.mp4',
+            'jongiyoh': '/static/videos/jongiyoh-demo.mp4',
+            'luxe-core': '/static/videos/luxe-core-demo.mp4',
+            'luxe core': '/static/videos/luxe-core-demo.mp4',
+            'nurasal': '/static/videos/nurasal-demo.mp4',
+            'nur asal': '/static/videos/nurasal-demo.mp4',
+            'optombazar': '/static/videos/optombazar-demo.mp4',
+            'paketshop': '/static/videos/paketshop-demo.mp4',
+            'restoran': '/static/videos/restoran-demo.mp4',
+            'mijoz-topar': '/static/videos/mijoz-topar-demo.mp4',
+            'mijoz topar': '/static/videos/mijoz-topar-demo.mp4',
+            'futbol-xabar': '/static/videos/futbol-xabar-demo.mp4',
+            'futbol xabar': '/static/videos/futbol-xabar-demo.mp4',
+            'biznes-avtomatizator': '/static/videos/biznes-avtomatizator-demo.mp4',
+            'biznes avtomatizator': '/static/videos/biznes-avtomatizator-demo.mp4',
+            'ainews': '/static/videos/ainews-demo.mp4',
+            'ai news': '/static/videos/ainews-demo.mp4',
+            'biznesxabar': '/static/videos/biznesxabar-demo.mp4',
+            'biznes xabar': '/static/videos/biznesxabar-demo.mp4',
+            'realsmart': '/static/videos/realsmart-ai-demo.mp4',
+            'real-smart': '/static/videos/realsmart-ai-demo.mp4',
+            'insta-dub': '/static/videos/instadub-demo.mp4',
+            'instadub': '/static/videos/instadub-demo.mp4',
+            'quiz': '/static/videos/quiz-video-generator-demo.mp4',
+            'botfactory': '/static/videos/botfactory-demo.mp4',
+            'uzum-tezkor': '/static/videos/uzum-tezkor-demo.mp4',
+            'uzum tezkor': '/static/videos/uzum-tezkor-demo.mp4',
+            'ismlar': '/static/videos/ismlar-manosi-ai-demo.mp4',
+            'ismlar-manosi': '/static/videos/ismlar-manosi-ai-demo.mp4',
+            'veo': '/static/videos/veo-video-generator-demo.mp4',
+            'trendospeak': '/static/videos/trendospeak-demo.mp4',
+            'speak': '/static/videos/trendospeak-demo.mp4',
+            'shifo': '/static/videos/shifo-nur-demo.mp4',
+            'texnomarket': '/static/videos/texnomarket-demo.mp4',
+            'nomoz': '/static/videos/nomoz-vaqtlari-demo.mp4',
+            'namoz': '/static/videos/nomoz-vaqtlari-demo.mp4',
+            'social-media-agent': '/static/videos/social-media-agent-demo.mp4',
+            'social media agent': '/static/videos/social-media-agent-demo.mp4',
+            'business-agent': '/static/videos/trendoai-business-agent-demo.mp4',
+            'business agent': '/static/videos/trendoai-business-agent-demo.mp4',
+            'rustutor': '/static/videos/rustutor-bot-demo.mp4',
+            'vertex': '/static/videos/vertex-tester-demo.mp4',
         }
         items = Portfolio.query.all()
         updated = 0
@@ -514,12 +573,13 @@ def migrate_portfolio_images():
                             item.image_url = img_path
                             updated += 1
                         break
-            for vkey, v_url in video_mapping.items():
-                if vkey in combined:
-                    if not item.video_url:
+            current_video = (item.video_url or "").strip().lower()
+            if not current_video or "youtube.com" in current_video or "youtu.be" in current_video:
+                for vkey, v_url in video_mapping.items():
+                    if vkey in combined:
                         item.video_url = v_url
                         updated += 1
-                    break
+                        break
         if updated:
             db.session.commit()
             logger.info(f"OK: synchronized {updated} portfolio image(s)/video(s).")

@@ -202,39 +202,46 @@ def api_catalog_xml():
     portfolios = Portfolio.query.filter_by(is_published=True).all()
     base_url = SITE_URL
 
-    xml_data = '<?xml version="1.0" encoding="UTF-8"?>\\n'
-    xml_data += '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\\n'
-    xml_data += '<channel>\\n'
-    xml_data += f'  <title>{SITE_NAME} Portfolios</title>\\n'
-    xml_data += f'  <link>{base_url}/portfolio</link>\\n'
-    xml_data += f'  <description>{SITE_DESCRIPTION}</description>\\n'
+    xml_data = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    xml_data += '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n'
+    xml_data += '<channel>\n'
+    xml_data += f'  <title>{xml_escape(SITE_NAME)} Portfolios</title>\n'
+    xml_data += f'  <link>{xml_escape(base_url)}/portfolio</link>\n'
+    xml_data += f'  <description>{xml_escape(SITE_DESCRIPTION)}</description>\n'
 
     cat_names = {'bot': 'Telegram Botlar', 'web': 'Veb-saytlar', 'ai': 'AI Chatbotlar', 'mobile': 'Ilovalar'}
 
     for item in portfolios:
         category_name = cat_names.get(item.category, item.category)
-        image_url = item.image_url if item.image_url else f'{base_url}/static/img/logo.png'
+        image_url = _resolve_feed_image(item.image_url, item.title, item.category, item.id, base_url)
         item_url = f'{base_url}/portfolio/project/{item.slug}' if item.slug else f'{base_url}/portfolio'
+        price_str = _format_feed_price(getattr(item, 'price', None), default_amount=1500000)
+        live_demo = (getattr(item, 'demo_url', None) or item.link or '').strip()
+        desc_body = item.description or item.title or 'TrendoAI Portfolio'
+        if live_demo:
+            desc_body = f"{desc_body} | Jonli ilova: {live_demo} | Biznesingiz uchun shunday tizim buyurtma qiling"
 
-        xml_data += '  <item>\\n'
-        xml_data += f'    <g:id>{item.id}</g:id>\\n'
-        xml_data += f'    <title>{xml_escape(item.title)}</title>\\n'
-        xml_data += f'    <link>{item_url}</link>\\n'
-        xml_data += f'    <description><![CDATA[{item.description}]]></description>\\n'
-        xml_data += f'    <g:image_link>{image_url}</g:image_link>\\n'
-        xml_data += '    <g:brand>TrendoAI</g:brand>\\n'
-        xml_data += '    <g:condition>new</g:condition>\\n'
-        xml_data += '    <g:availability>in stock</g:availability>\\n'
-        xml_data += '    <g:price>0 UZS</g:price>\\n'
-        xml_data += f'    <g:product_type>{category_name}</g:product_type>\\n'
-        xml_data += '    <g:google_product_category>Software &gt; Computer Software &gt; Business &amp; Productivity Software</g:google_product_category>\\n'
+        xml_data += '  <item>\n'
+        xml_data += f'    <g:id>{item.id}</g:id>\n'
+        xml_data += f'    <title>{xml_escape(item.title)}</title>\n'
+        xml_data += f'    <link>{item_url}</link>\n'
+        xml_data += f'    <description><![CDATA[{desc_body}]]></description>\n'
+        xml_data += f'    <g:image_link>{xml_escape(image_url)}</g:image_link>\n'
+        xml_data += '    <g:brand>TrendoAI</g:brand>\n'
+        xml_data += '    <g:condition>new</g:condition>\n'
+        xml_data += '    <g:availability>in stock</g:availability>\n'
+        xml_data += f'    <g:price>{xml_escape(price_str)}</g:price>\n'
+        xml_data += f'    <g:product_type>{xml_escape(category_name)}</g:product_type>\n'
+        xml_data += '    <g:google_product_category>Software &gt; Computer Software &gt; Business &amp; Productivity Software</g:google_product_category>\n'
+        if live_demo:
+            xml_data += f'    <g:custom_label_1>{xml_escape(live_demo)}</g:custom_label_1>\n'
 
         if item.meta_keywords:
             for keyword in item.meta_keywords.split(',')[:5]:
-                xml_data += f'    <g:custom_label_0>{xml_escape(keyword.strip())}</g:custom_label_0>\\n'
-        xml_data += '  </item>\\n'
+                xml_data += f'    <g:custom_label_0>{xml_escape(keyword.strip())}</g:custom_label_0>\n'
+        xml_data += '  </item>\n'
 
-    xml_data += '</channel>\\n'
+    xml_data += '</channel>\n'
     xml_data += '</rss>'
     return Response(xml_data, mimetype='application/xml')
 
@@ -357,12 +364,17 @@ def facebook_catalog_feed():
     for p in portfolios:
         item_id = f"portfolio_{p.id}"
         title = p.title or "Portfolio Loyiha"
-        desc = p.description or f"TrendoAI tomonidan yaratilgan {title} loyihasi"
+        live_url = (getattr(p, 'demo_url', None) or p.link or '').strip()
+        base_desc = p.description or f"TrendoAI tomonidan yaratilgan {title} loyihasi"
+        desc = f"{base_desc} | Jonli ilova: {live_url}" if live_url else base_desc
         link = f"{site_url}/portfolio/project/{p.slug}" if p.slug else f"{site_url}/portfolio"
         img = _resolve_feed_image(p.image_url, title, p.category, item_id, site_url)
         price_str = _format_feed_price(p.price, default_amount=1500000)
         v_link = _resolve_feed_video(p, site_url)
         v_tag = f"\n      <g:video_link>{xml_escape(v_link)}</g:video_link>" if v_link else ""
+        label_1 = f"\n      <g:custom_label_1>{xml_escape(p.category or 'portfolio')}</g:custom_label_1>"
+        label_2 = f"\n      <g:custom_label_2>{xml_escape(live_url)}</g:custom_label_2>" if live_url else ""
+        label_3 = "\n      <g:custom_label_3>has_video</g:custom_label_3>" if v_link else ""
 
         items_xml.append(f"""    <item>
       <g:id>{xml_escape(item_id)}</g:id>
@@ -375,7 +387,7 @@ def facebook_catalog_feed():
       <g:availability>in stock</g:availability>
       <g:price>{xml_escape(price_str)}</g:price>
       <g:product_type>Portfolio Case Study</g:product_type>
-      <g:custom_label_0>Portfolio</g:custom_label_0>
+      <g:custom_label_0>Portfolio</g:custom_label_0>{label_1}{label_2}{label_3}
     </item>""")
 
     xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>

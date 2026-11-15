@@ -205,9 +205,24 @@ let lastFocusedElement = null;
 
         lastFocusedElement = document.activeElement;
 
+        const modalVideo = document.getElementById('modalVideo');
         const modalImg = document.getElementById('modalImg');
         const modalEmoji = document.getElementById('modalEmoji');
-        if (project.image_url) {
+
+        if (modalVideo) {
+            modalVideo.pause();
+            modalVideo.removeAttribute('src');
+            modalVideo.classList.add('hidden');
+        }
+
+        const hasMp4 = Boolean(project.video_url && String(project.video_url).trim().endsWith('.mp4'));
+        if (modalVideo && hasMp4) {
+            modalVideo.src = project.video_url;
+            if (project.image_url) modalVideo.poster = project.image_url;
+            modalVideo.classList.remove('hidden');
+            modalImg.classList.add('hidden');
+            modalEmoji.classList.add('hidden');
+        } else if (project.image_url) {
             modalImg.src = project.image_url;
             modalImg.classList.remove('hidden');
             modalEmoji.classList.add('hidden');
@@ -217,6 +232,15 @@ let lastFocusedElement = null;
             modalEmoji.textContent = project.emoji || '🚀';
         }
         document.getElementById('modalTitle').textContent = project.title;
+        const priceEl = document.getElementById('modalPrice');
+        if (priceEl) {
+            if (project.price) {
+                priceEl.textContent = `💰 Taxminiy narxi: ${project.price}`;
+                priceEl.classList.remove('hidden');
+            } else {
+                priceEl.classList.add('hidden');
+            }
+        }
         document.getElementById('modalDescription').textContent = project.description;
 
         // Category
@@ -257,8 +281,9 @@ let lastFocusedElement = null;
             detailsSection.style.display = 'none';
         }
 
-        // Pre-fill order link with category
+        // Pre-fill order link with category & exact project template
         const orderBtn = document.getElementById('modalOrderBtn');
+        const detailBtn = document.getElementById('modalDetailBtn');
         const categoryMap = {
             'bot': 'telegram_bot',
             'web': 'web_site',
@@ -266,13 +291,28 @@ let lastFocusedElement = null;
             'mobile': 'mobile_app'
         };
         const serviceKey = categoryMap[project.category] || '';
-        orderBtn.href = `${PORTFOLIO_CONFIG.orderUrl}?service=${serviceKey}`;
+        const orderParams = new URLSearchParams();
+        if (serviceKey) orderParams.set('service', serviceKey);
+        if (project.slug) orderParams.set('project', project.slug);
+        if (project.title) orderParams.set('title', project.title);
+        orderBtn.href = `${PORTFOLIO_CONFIG.orderUrl}?${orderParams.toString()}`;
 
-        // Link
+        if (detailBtn) {
+            if (project.slug) {
+                detailBtn.href = `/portfolio/project/${encodeURIComponent(project.slug)}`;
+                detailBtn.classList.remove('hidden');
+            } else {
+                detailBtn.classList.add('hidden');
+            }
+        }
+
+        // Dual-Funnel Live App Link (Track 1: Ilovadan foydalanish)
         const linkBtn = document.getElementById('modalLink');
-        if (project.link) {
-            linkBtn.style.display = 'block';
-            linkBtn.href = project.link;
+        const liveUrl = project.demo_url || project.link;
+        if (liveUrl) {
+            linkBtn.style.display = 'inline-flex';
+            linkBtn.href = liveUrl;
+            linkBtn.textContent = String(liveUrl).includes('t.me/') ? '🤖 Bot / kanalga kirish' : '🚀 Ilovaga kirish';
         } else {
             linkBtn.style.display = 'none';
         }
@@ -294,6 +334,12 @@ let lastFocusedElement = null;
     }
 
     function closeModal() {
+        const modalVideo = document.getElementById('modalVideo');
+        if (modalVideo) {
+            modalVideo.pause();
+            modalVideo.removeAttribute('src');
+            modalVideo.load();
+        }
         modal.classList.remove('active');
         modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = 'auto';
