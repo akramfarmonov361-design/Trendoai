@@ -1,3 +1,4 @@
+import html as html_lib
 import json
 from app import app, db, seed_missing_services
 from models.service import Service
@@ -24,7 +25,7 @@ def test_modern_services_pages_and_faq_schema(monkeypatch):
     for slug in MODERN_SLUGS:
         resp = client.get(f'/services/{slug}')
         assert resp.status_code == 200, f"Expected 200 for /services/{slug}"
-        html = resp.get_data(as_text=True)
+        html = html_lib.unescape(resp.get_data(as_text=True))
         assert '"@type": "Service"' in html
         assert '"@type": "FAQPage"' in html
         assert "Ko'p so'raladigan savollar" in html
@@ -143,7 +144,7 @@ def test_service_detail_renders_related_portfolio(monkeypatch):
     try:
         resp = client.get('/services/telegram-mini-app')
         assert resp.status_code == 200
-        html = resp.get_data(as_text=True)
+        html = html_lib.unescape(resp.get_data(as_text=True))
         assert "Ushbu yo'nalishdagi real loyihalarimiz" in html
     finally:
         with app.app_context():

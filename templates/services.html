@@ -317,12 +317,12 @@
 <section class="home-portfolio-section" id="zamonaviy-xizmatlar" aria-labelledby="modern-services-heading">
     <div class="home-portfolio-header">
         <div>
-            <span class="calc-pill">✨ Yangi Zamonaviy Yo'nalishlar</span>
-            <h2 id="modern-services-heading">AI, SEO va Avtomatlashtirish Xizmatlari</h2>
-            <p class="home-portfolio-lead">Google va AI-qidiruvda (GEO) o'sish, Telegram Mini App, avtonom AI-agentlar va Instagram sotuv avtomatlashtirish yechimlari.</p>
+            <span class="calc-pill">{{ t('modern_srv_pill', "✨ Yangi Zamonaviy Yo'nalishlar") }}</span>
+            <h2 id="modern-services-heading">{{ t('modern_srv_heading', 'AI, SEO va Avtomatlashtirish Xizmatlari') }}</h2>
+            <p class="home-portfolio-lead">{{ t('modern_srv_lead', "Google va AI-qidiruvda (GEO) o'sish, Telegram Mini App, avtonom AI-agentlar va Instagram sotuv avtomatlashtirish yechimlari.") }}</p>
         </div>
         <a href="{{ url_for('order_page') }}" class="home-portfolio-all-btn">
-            Bepul konsultatsiya →
+            {{ t('hero_btn_consult', 'Bepul konsultatsiya') }} →
         </a>
     </div>
 
@@ -332,13 +332,13 @@
             <div class="card-glow"></div>
             <div class="card-icon">{{ ms.icon }}</div>
             <h3>
-                <a href="{{ url_for('service_detail', service_key=ms.slug) }}">{{ ms.title }}</a>
+                <a href="{{ url_for('service_detail', service_key=ms.slug) }}">{{ t(ms.i18n_prefix ~ '_title', ms.title) if ms.i18n_prefix else ms.title }}</a>
             </h3>
-            <p class="card-desc">{{ ms.description }}</p>
+            <p class="card-desc">{{ t(ms.i18n_prefix ~ '_desc', ms.description) if ms.i18n_prefix else ms.description }}</p>
             {% if ms.features %}
             <ul class="card-features">
                 {% for feat in ms.features %}
-                <li><span class="check">✓</span> {{ feat }}</li>
+                <li><span class="check">✓</span> {{ t(ms.i18n_prefix ~ '_f' ~ loop.index, feat) if ms.i18n_prefix else feat }}</li>
                 {% endfor %}
             </ul>
             {% endif %}

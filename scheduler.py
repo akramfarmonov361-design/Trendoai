@@ -79,6 +79,18 @@ TOPICS = [
     "O'zbekistonda B2B AI yechimlari: Qaysi sohalar avtomatlashtirishga eng ko'p ehtiyoj sezmoqda",
     "IT Outsourcing va Mahalliy xizmatlar: Sifatli dasturiy ta'minot yaratish mezonlari",
     "Raqamli O'zbekiston: Milliy to'lov tizimlari va davlat xizmatlari API integratsiyasi",
+
+    # 🔍 Yangi SEO, GEO va Zamonaviy AI Xizmatlar Klasteri
+    "SEO va GEO (AI-Qidiruv) optimizatsiya: O'zbekistonda saytni Google TOP-10 va ChatGPT/Gemini javoblariga chiqarish",
+    "Google va Yandex'dan bepul mijoz olish: O'zbek bizneslari uchun texnik SEO va Local SEO qo'llanma",
+    "Telegram Mini App (TMA) vs Mobil ilova: Kichik va o'rta biznes uchun qaysi biri 3x foydali",
+    "Telegram Mini App orqali internet-do'kon ochish: Payme, Click va CRM integratsiyasi",
+    "n8n va AI-agentlar yordamida biznes jarayonlarini 80% avtomatlashtirish: Amaliy qo'llanma",
+    "Instagram Direct va kommentariyalarda AI sotuv boti: Targetdan kelgan lidlarni yo'qotmaslik usuli",
+    "Meta Conversions API (CAPI) nima va nega Instagram target reklamasi narxini 35% ga arzonlashtiradi",
+    "AI Video va Brend Avatarlar: Studiyasiz Reels va Uzum/Wildberries uchun reklama kreativlari yaratish",
+    "Korporativ AI Bilimlar Bazasi (Private RAG): Kompaniya hujjatlari bilan xavfsiz ishlovchi ichki tizim",
+    "O'zbekistonda AI chatbot va ovozli assistent narxlari va biznes uchun ROI hisobi",
 ]
 
 

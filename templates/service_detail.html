@@ -1,15 +1,17 @@
 {% extends "base.html" %}
+{% set display_title = t(service_i18n_prefix ~ '_title', service.title) if service_i18n_prefix else service.title %}
+{% set display_desc = t(service_i18n_prefix ~ '_desc', service.description) if service_i18n_prefix else service.description %}
 
-{% block title %}{{ service.title }} - TrendoAI{% endblock %}
-{% block meta_description %}{{ service.meta_desc }}{% endblock %}
+{% block title %}{{ display_title }} - TrendoAI{% endblock %}
+{% block meta_description %}{{ display_desc if current_lang != 'uz' and service_i18n_prefix else (service.meta_desc or display_desc) }}{% endblock %}
 {% block canonical_url %}{{ config.SITE_URL }}/services/{{ service.slug }}{% endblock %}
 {% block og_url %}{{ config.SITE_URL }}/services/{{ service.slug }}{% endblock %}
-{% block og_title %}{{ service.title }} - TrendoAI{% endblock %}
-{% block og_description %}{{ service.meta_desc }}{% endblock %}
+{% block og_title %}{{ display_title }} - TrendoAI{% endblock %}
+{% block og_description %}{{ display_desc if current_lang != 'uz' and service_i18n_prefix else (service.meta_desc or display_desc) }}{% endblock %}
 {% block og_type %}product{% endblock %}
 {% block og_image %}{{ config.SITE_URL }}/static/img/og-image.jpg{% endblock %}
-{% block twitter_title %}{{ service.title }} - TrendoAI{% endblock %}
-{% block twitter_description %}{{ service.meta_desc }}{% endblock %}
+{% block twitter_title %}{{ display_title }} - TrendoAI{% endblock %}
+{% block twitter_description %}{{ display_desc if current_lang != 'uz' and service_i18n_prefix else (service.meta_desc or display_desc) }}{% endblock %}
 {% block twitter_image %}{{ config.SITE_URL }}/static/img/og-image.jpg{% endblock %}
 
 {% block extra_head %}
@@ -19,11 +21,11 @@
 {
     "@context": "https://schema.org",
     "@type": "Service",
-    "name": {{ service.title | tojson }},
-    "description": {{ (service.meta_desc or service.description or '') | tojson }},
+    "name": {{ display_title | tojson }},
+    "description": {{ (display_desc if current_lang != 'uz' and service_i18n_prefix else (service.meta_desc or display_desc or '')) | tojson }},
     "url": "{{ config.SITE_URL }}/services/{{ service.slug }}",
     "image": "{{ service.image_url if service.image_url and service.image_url.startswith('http') else config.SITE_URL ~ '/static/img/og-image.jpg' }}",
-    "serviceType": {{ service.title | tojson }},
+    "serviceType": {{ display_title | tojson }},
     "areaServed": {
         "@type": "Country",
         "name": "Uzbekistan"
@@ -105,16 +107,16 @@
             <nav class="breadcrumb-nav">
                 <a href="{{ url_for('index') }}">Bosh sahifa</a>
                 <span class="sep">/</span>
-                <a href="{{ url_for('index') }}">Xizmatlar</a>
+                <a href="{{ url_for('index') }}">{{ t('nav_services', 'Xizmatlar') }}</a>
                 <span class="sep">/</span>
-                <span class="current">{{ service.title }}</span>
+                <span class="current">{{ display_title }}</span>
             </nav>
 
             <div class="service-header-hero">
                 <div class="service-icon-large">{{ service.icon }}</div>
-                <h1>{{ service.title }}</h1>
-                <p class="service-tagline">{{ service.description }}</p>
-                <div class="service-price-badge">Narxi: {{ public_price }}</div>
+                <h1>{{ display_title }}</h1>
+                <p class="service-tagline">{{ display_desc }}</p>
+                <div class="service-price-badge">{{ t('price_label', 'Narxi:') }} {{ public_price }}</div>
 
                 {% if service.discount_percent > 0 %}
                 <div class="discount-badge">
@@ -125,21 +127,21 @@
             </div>
 
             <div class="article-content">
-                <h2>Xizmat haqida batafsil</h2>
+                <h2>{{ t('srv_about_heading', 'Xizmat haqida batafsil') }}</h2>
                 <p>{{ service.full_description }}</p>
 
                 <div class="features-grid-landing">
                     {% for feature in service.get_features_list() %}
                     <div class="feature-landing-card">
                         <i class="fas fa-check-circle"></i>
-                        <span>{{ feature }}</span>
+                        <span>{{ t(service_i18n_prefix ~ '_f' ~ loop.index, feature) if service_i18n_prefix and loop.index <= 3 else feature }}</span>
                     </div>
                     {% endfor %}
                 </div>
 
                 {% if related_portfolio %}
                 <section class="service-related-portfolio" aria-labelledby="related-portfolio-heading">
-                    <h2 id="related-portfolio-heading">Ushbu yo'nalishdagi real loyihalarimiz</h2>
+                    <h2 id="related-portfolio-heading">{{ t('srv_related_heading', "Ushbu yo'nalishdagi real loyihalarimiz") }}</h2>
                     <div class="service-portfolio-grid">
                         {% for rp in related_portfolio %}
                         <a href="{{ url_for('portfolio_item', slug=rp.slug) if rp.slug else url_for('portfolio') }}" class="service-portfolio-card">
@@ -159,7 +161,7 @@
 
                 {% if service_faqs %}
                 <section class="service-faq-section" aria-labelledby="service-faq-heading">
-                    <h2 id="service-faq-heading">Ko'p so'raladigan savollar</h2>
+                    <h2 id="service-faq-heading">{{ t('srv_faq_heading', "Ko'p so'raladigan savollar") }}</h2>
                     <div class="service-faq-list">
                         {% for item in service_faqs %}
                         <details class="service-faq-item" {% if loop.first %}open{% endif %}>

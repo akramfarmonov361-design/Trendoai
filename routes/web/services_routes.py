@@ -357,6 +357,17 @@ SERVICE_FAQS = {
 }
 
 
+SERVICE_I18N_PREFIX = {
+    'seo-geo-optimizatsiya': 'ms_seo_geo',
+    'telegram-mini-app': 'ms_tma',
+    'ai-agentlar': 'ms_ai_agents',
+    'instagram-ai-bot': 'ms_ig_bot',
+    'target-reklama': 'ms_target_capi',
+    'ai-video-reklama': 'ms_ai_video',
+    'korporativ-ai-rag': 'ms_corp_rag',
+}
+
+
 def get_service_faqs(service):
     """Xizmat uchun maxsus yoki standart SEO FAQ ro'yxatini qaytaradi."""
     custom = SERVICE_FAQS.get(service.slug)
@@ -434,10 +445,12 @@ def service_detail(service_key):
         else service.price
     )
     service_faqs = get_service_faqs(service)
+    service_i18n_prefix = SERVICE_I18N_PREFIX.get(service.slug, '')
 
     return render_template('service_detail.html',
                            service=service,
                            related_portfolio=related_portfolio,
                            services=all_services,
                            public_price=public_price,
-                           service_faqs=service_faqs)
+                           service_faqs=service_faqs,
+                           service_i18n_prefix=service_i18n_prefix)

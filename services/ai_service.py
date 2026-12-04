@@ -47,7 +47,9 @@ def _candidate_models(only_text=True):
     chain = []
     candidates = [
         _preferred_model, GEMINI_MODEL, GEMINI_MODEL_BACKUP,
-        "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"
+        "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash",
+        "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite",
+        "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest",
     ]
     for candidate in candidates:
         candidate = (candidate or "").strip()
@@ -175,16 +177,18 @@ def generate_text(prompt, system_instruction=None, history=None, use_grounding=F
 
 def _parse_json_response(response_text):
     cleaned = (response_text or "").strip()
-    if cleaned.startswith("`json"): cleaned = cleaned[7:]
-    elif cleaned.startswith("`"): cleaned = cleaned[3:]
-    if cleaned.endswith("`"): cleaned = cleaned[:-3]
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
     cleaned = cleaned.strip()
-    try: return json.loads(cleaned)
+    try:
+        return json.loads(cleaned)
     except Exception:
         try:
             match = re.search(r"\{.*\}", response_text or "", re.DOTALL)
-            if match: return json.loads(match.group(0))
-        except Exception: pass
+            if match:
+                return json.loads(match.group(0))
+        except Exception:
+            pass
         return None
 
 def _extract_grounding_sources(response):
@@ -240,27 +244,75 @@ def _contains_unrequested_model_versions(topic, content):
         if match.group(0).lower() not in topic_lower: return True
     return False
 
+_SERVICE_CTA_RULES = (
+    (("seo", "geo", "google top", "ai overview", "qidiruv"), "/services/seo-geo-optimizatsiya", "SEO va GEO (AI-Qidiruv) Optimizatsiya"),
+    (("mini app", "tma", "web app"), "/services/telegram-mini-app", "Telegram Mini App (TMA) Yaratish"),
+    (("instagram", "direct", "whatsapp"), "/services/instagram-ai-bot", "Instagram Direct & WhatsApp AI Sotuv Boti"),
+    (("target", "capi", "pixel", "meta ads", "reklama"), "/services/target-reklama", "Target Reklama + Meta CAPI"),
+    (("video", "avatar", "reels", "ugc", "dublyaj"), "/services/ai-video-reklama", "AI Video, Avatar va Reklama Kreativlari"),
+    (("rag", "hujjat", "korporativ", "bilimlar bazasi"), "/services/korporativ-ai-rag", "Korporativ AI Bilimlar Bazasi (RAG)"),
+    (("agent", "n8n", "make", "mcp", "avtomat"), "/services/ai-agentlar", "AI-Agentlar va Biznes Avtomatlashtirish"),
+    (("telegram",), "/services/telegram_bot", "Telegram Botlar"),
+    (("sayt", "web", "next.js", "landing", "pwa"), "/services/web_site", "Web Saytlar"),
+)
+
+
+def _append_service_cta(content, topic):
+    body = (content or "").rstrip()
+    if not body or "/services/" in body:
+        return body
+
+    topic_lower = (topic or "").lower()
+    target_path, target_label = "/services/ai_chatbot", "AI Chatbot Yaratish"
+    for keywords, path, label in _SERVICE_CTA_RULES:
+        if any(kw in topic_lower for kw in keywords):
+            target_path, target_label = path, label
+            break
+
+    cta = (
+        "\n\n---\n\n"
+        f"**Biznesingiz uchun yechim kerakmi?** TrendoAI jamoasi "
+        f"[{target_label}](https://trendoai.uz{target_path}) xizmatini taklif qiladi — "
+        f"[bepul konsultatsiya](https://trendoai.uz/order) orqali loyihangiz bo'yicha aniq smeta oling."
+    )
+    return f"{body}{cta}"
+
+
 def generate_post_for_seo(topic):
     current_date_str = datetime.now().strftime("%Y-%m-%d")
     realtime_rules = "- Google Search grounding ishlayapti. Tez ozgaradigan faktlar... faqat qidiruv orqali tasdiqlangan bo'lsa yozing."
-    
-    prompt = f"Siz TrendoAI uchun professional SEO maqola yozuvchisiz.\nMavzu: {topic}\nSana: {current_date_str}\n{realtime_rules}\nFaqat JSON formatida qaytaring: {{\"title\": \"...\", \"meta_description\": \"...\", \"keywords\": \"...\", \"content\": \"...\"}}"
-    
+    prompt = (
+        f"Siz TrendoAI uchun professional SEO maqola yozuvchisiz.\n"
+        f"Mavzu: {topic}\nSana: {current_date_str}\n{realtime_rules}\n"
+        f"Faqat JSON formatida qaytaring: {{\"title\": \"...\", \"meta_description\": \"...\", \"keywords\": \"...\", \"content\": \"...\"}}"
+    )
+
     try:
         res = generate_text(prompt, use_grounding=True, parse_json=True)
-        if not res: return None
-        
+        if not res:
+            logger.warning("[generate_post_for_seo] Grounding javob bermadi, oddiy rejimda qayta urinilmoqda...")
+            fallback_prompt = (
+                f"Siz TrendoAI uchun professional SEO maqola yozuvchisiz.\n"
+                f"Mavzu: {topic}\nSana: {current_date_str}\n"
+                f"- Tasdiqlanmagan aniq model versiyasi raqamlarini (masalan GPT-5, Gemini 9) to'qib chiqarmang.\n"
+                f"Faqat JSON formatida qaytaring: {{\"title\": \"...\", \"meta_description\": \"...\", \"keywords\": \"...\", \"content\": \"...\"}}"
+            )
+            res = generate_text(fallback_prompt, use_grounding=False, parse_json=True)
+        if not res:
+            return None
+
         response_text = res["text"]
         parsed = _parse_json_response(response_text) or _coerce_post_payload(response_text, topic)
-        
+
         if parsed and "content" in parsed:
-            sources = _extract_grounding_sources(res["response"]) if res["grounded"] else []
+            sources = _extract_grounding_sources(res["response"]) if res.get("grounded") else []
             parsed["content"] = _append_sources_section(parsed["content"], sources)
-            if not res["grounded"] and _contains_unrequested_model_versions(topic, parsed["content"]):
+            if not res.get("grounded") and _contains_unrequested_model_versions(topic, parsed["content"]):
                 _set_last_ai_error("AI javobi tekshirilmagan model versiyalarini tilga oldi.")
                 return None
+            parsed["content"] = _append_service_cta(parsed["content"], topic)
             return parsed
-            
+
         _set_last_ai_error("AI javobi yaroqsiz formatda.")
     except Exception as e:
         logger.error(f"[generate_post_for_seo] Failed: {e}")

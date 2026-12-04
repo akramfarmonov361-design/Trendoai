@@ -88,10 +88,13 @@ def cron_generate_post():
         })
 
     if not created:
-        logger.error("[cron] Sinxron generatsiya post yaratmadi")
+        from services.ai_service import get_last_ai_error
+        detail = get_last_ai_error() or "Generatsiya natija qaytarmadi"
+        logger.error(f"[cron] Sinxron generatsiya post yaratmadi: {detail}")
         return jsonify({
             'success': False,
             'error': 'Post yaratilmadi — generatsiya yiqildi',
+            'detail': detail,
             'timestamp': datetime.now().isoformat()
         }), 500
 

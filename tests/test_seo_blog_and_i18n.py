@@ -1,0 +1,87 @@
+import json
+import os
+from app import app, db, seed_missing_services
+from config import CRON_SECRET
+from services import ai_service
+
+
+def test_parse_json_response_handles_triple_backtick_fences():
+    raw_fenced = '```json\n{"title": "Test", "content": "Salom", "keywords": "ai"}\n```'
+    parsed = ai_service._parse_json_response(raw_fenced)
+    assert parsed is not None
+    assert parsed["title"] == "Test"
+
+    plain_fenced = '```\n{"title": "Test2", "content": "Matn"}\n```'
+    parsed2 = ai_service._parse_json_response(plain_fenced)
+    assert parsed2 is not None
+    assert parsed2["title"] == "Test2"
+
+
+def test_generate_post_for_seo_falls_back_from_grounding_and_links_service(monkeypatch):
+    calls = []
+
+    def fake_generate_text(prompt, system_instruction=None, history=None, use_grounding=False, parse_json=False):
+        calls.append(use_grounding)
+        if use_grounding:
+            return None
+        return {
+            "text": '```json\n{"title": "SEO va GEO qo\'llanma", "keywords": "seo, geo", "content": "# SEO va GEO\\n\\nBatafsil ma\'lumot."}\n```',
+            "response": None,
+            "grounded": False,
+        }
+
+    monkeypatch.setattr(ai_service, "generate_text", fake_generate_text)
+    result = ai_service.generate_post_for_seo("SEO va GEO optimizatsiya")
+    assert calls == [True, False]
+    assert result is not None
+    assert "/services/seo-geo-optimizatsiya" in result["content"]
+    assert "https://trendoai.uz/order" in result["content"]
+
+
+def test_cron_generate_sync_returns_error_detail_on_failure(monkeypatch):
+    monkeypatch.setitem(app.config, "TESTING", True)
+    import scheduler
+
+    monkeypatch.setattr(scheduler, "generate_and_publish_post", lambda topic=None, category=None: False)
+    ai_service._set_last_ai_error("429 RESOURCE_EXHAUSTED test detail")
+
+    client = app.test_client()
+    resp = client.post(
+        "/api/cron/generate?sync=1",
+        headers={"X-Cron-Secret": CRON_SECRET},
+    )
+    assert resp.status_code == 500
+    payload = resp.get_json()
+    assert payload["success"] is False
+    assert "429 RESOURCE_EXHAUSTED test detail" in payload["detail"]
+
+
+def test_translations_json_valid_and_ru_en_modern_services_render(monkeypatch):
+    for lang in ("uz", "ru", "en"):
+        path = os.path.join("translations_data", f"{lang}.json")
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        assert "ms_seo_geo_title" in data
+        assert "ms_tma_title" in data
+
+    monkeypatch.setitem(app.config, "TESTING", True)
+    with app.app_context():
+        db.create_all()
+        seed_missing_services()
+
+    client = app.test_client()
+    resp_ru = client.get("/?lang=ru")
+    assert resp_ru.status_code == 200
+    html_ru = resp_ru.get_data(as_text=True)
+    assert "Услуги ИИ, SEO и Автоматизации" in html_ru
+    assert "SEO и GEO (ИИ-поиск) Оптимизация" in html_ru
+
+    resp_en = client.get("/?lang=en")
+    assert resp_en.status_code == 200
+    html_en = resp_en.get_data(as_text=True)
+    assert "AI, SEO &amp; Automation Services" in html_en or "AI, SEO & Automation Services" in html_en
+    assert "SEO &amp; GEO (AI Search) Optimization" in html_en or "SEO & GEO (AI Search) Optimization" in html_en
+
+    resp_detail_ru = client.get("/services/seo-geo-optimizatsiya?lang=ru")
+    assert resp_detail_ru.status_code == 200
+    assert "SEO и GEO (ИИ-поиск) Оптимизация" in resp_detail_ru.get_data(as_text=True)

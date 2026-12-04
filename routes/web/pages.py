@@ -64,15 +64,16 @@ def index():
                 'results': p.get('result', '') or p.get('results', ''),
             })
 
-    modern_service_slugs = [
-        'seo-geo-optimizatsiya',
-        'telegram-mini-app',
-        'ai-agentlar',
-        'instagram-ai-bot',
-        'target-reklama',
-        'ai-video-reklama',
-        'korporativ-ai-rag',
-    ]
+    modern_i18n_prefixes = {
+        'seo-geo-optimizatsiya': 'ms_seo_geo',
+        'telegram-mini-app': 'ms_tma',
+        'ai-agentlar': 'ms_ai_agents',
+        'instagram-ai-bot': 'ms_ig_bot',
+        'target-reklama': 'ms_target_capi',
+        'ai-video-reklama': 'ms_ai_video',
+        'korporativ-ai-rag': 'ms_corp_rag',
+    }
+    modern_service_slugs = list(modern_i18n_prefixes.keys())
     modern_services = []
     try:
         db_modern = (
@@ -85,6 +86,7 @@ def index():
             if s:
                 modern_services.append({
                     'slug': s.slug,
+                    'i18n_prefix': modern_i18n_prefixes[slug],
                     'title': s.title,
                     'icon': s.icon,
                     'description': s.description,
@@ -100,6 +102,7 @@ def index():
             if data:
                 modern_services.append({
                     'slug': slug,
+                    'i18n_prefix': modern_i18n_prefixes[slug],
                     'title': data['title'],
                     'icon': data.get('icon', '✨'),
                     'description': data.get('description', ''),
