@@ -85,3 +85,25 @@ def test_translations_json_valid_and_ru_en_modern_services_render(monkeypatch):
     resp_detail_ru = client.get("/services/seo-geo-optimizatsiya?lang=ru")
     assert resp_detail_ru.status_code == 200
     assert "SEO и GEO (ИИ-поиск) Оптимизация" in resp_detail_ru.get_data(as_text=True)
+
+
+def test_dynamic_gemini_api_key_discovery(monkeypatch):
+    import config
+    from services import voice_service
+
+    monkeypatch.setenv("GEMINI_API_KEY", "key_1")
+    monkeypatch.setenv("GEMINI_API_KEY2", "key_2")
+    monkeypatch.setenv("GEMINI_API_KEY4", "key_4")
+    monkeypatch.setenv("GEMINI_API_KEY10", "key_10")
+    monkeypatch.setenv("GEMINI_API_KEYS", "key_list_a, key_2, key_list_b")
+
+    keys = config.get_all_gemini_api_keys()
+    assert keys == ["key_1", "key_2", "key_4", "key_10", "key_list_a", "key_list_b"]
+
+    ai_keys = ai_service._candidate_api_keys()
+    for expected in ("key_4", "key_10", "key_list_a", "key_list_b"):
+        assert expected in ai_keys
+
+    voice_keys = voice_service.get_gemini_api_key_candidates()
+    for expected in ("key_4", "key_10", "key_list_a", "key_list_b"):
+        assert expected in voice_keys

@@ -49,7 +49,36 @@ REDIS_URL = (os.getenv("REDIS_URL") or os.getenv("REDIS_TLS_URL") or "").strip()
 CACHE_DEFAULT_TIMEOUT = int(os.getenv("CACHE_DEFAULT_TIMEOUT", 60))
 
 # ========== AI SOZLAMALARI ==========
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY2") or os.getenv("GEMINI_API_KEY3")
+def get_all_gemini_api_keys():
+    """GEMINI_API_KEY, GEMINI_API_KEY2..N va GEMINI_API_KEYS ro'yxatini tartib bilan yig'adi."""
+    import re as _re
+
+    keys = []
+
+    def _add(val):
+        cleaned = (val or "").strip()
+        if cleaned and cleaned not in keys:
+            keys.append(cleaned)
+
+    _add(os.getenv("GEMINI_API_KEY"))
+
+    numbered = []
+    for name, val in os.environ.items():
+        match = _re.fullmatch(r"GEMINI_API_KEY(\d+)", name)
+        if match:
+            numbered.append((int(match.group(1)), val))
+    for _, val in sorted(numbered, key=lambda item: item[0]):
+        _add(val)
+
+    raw_list = os.getenv("GEMINI_API_KEYS") or ""
+    for part in _re.split(r"[,\n;]+", raw_list):
+        _add(part)
+
+    return keys
+
+
+GEMINI_API_KEYS = get_all_gemini_api_keys()
+GEMINI_API_KEY = GEMINI_API_KEYS[0] if GEMINI_API_KEYS else None
 _DEFAULT_MODEL = "gemini-3.8-flash"
 _DEFAULT_MODEL_BACKUP = "gemini-3.5-flash-lite"
 _DEFAULT_LIVE_MODEL = "gemini-3.8-live"

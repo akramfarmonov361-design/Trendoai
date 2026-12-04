@@ -60,10 +60,10 @@ def _candidate_models(only_text=True):
     return chain
 
 def _candidate_api_keys():
+    from config import get_all_gemini_api_keys
+
     chain = []
-    for candidate in (
-        _preferred_key, GEMINI_API_KEY, os.getenv("GEMINI_API_KEY2"), os.getenv("GEMINI_API_KEY3")
-    ):
+    for candidate in [_preferred_key, GEMINI_API_KEY, *get_all_gemini_api_keys()]:
         candidate = (candidate or "").strip()
         if candidate and candidate not in chain:
             chain.append(candidate)

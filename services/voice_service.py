@@ -31,12 +31,9 @@ def get_gemini_api_key_candidates(extra_keys=None):
     except Exception:
         pass
 
-    for env_k in [
-        GEMINI_API_KEY,
-        os.getenv('GEMINI_API_KEY'),
-        os.getenv('GEMINI_API_KEY2'),
-        os.getenv('GEMINI_API_KEY3'),
-    ]:
+    from config import get_all_gemini_api_keys
+
+    for env_k in [GEMINI_API_KEY, *get_all_gemini_api_keys()]:
         k = (env_k or '').strip()
         if k and k not in keys:
             keys.append(k)
