@@ -51,6 +51,122 @@
         font-size: 1.2rem;
     }
 
+    .service-related-portfolio {
+        margin: 44px 0 24px;
+    }
+
+    .service-related-portfolio h2 {
+        margin-bottom: 20px;
+    }
+
+    .service-portfolio-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+    }
+
+    .service-portfolio-card {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        text-decoration: none;
+        color: var(--text-primary);
+        transition: var(--transition-smooth);
+    }
+
+    .service-portfolio-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary);
+    }
+
+    .service-portfolio-card img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+    }
+
+    .service-portfolio-body {
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .service-portfolio-body h3 {
+        font-size: 1rem;
+        margin: 0;
+        line-height: 1.35;
+    }
+
+    .service-portfolio-body p {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .service-portfolio-result {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary-light);
+    }
+
+    .service-faq-section {
+        margin: 48px 0 24px;
+    }
+
+    .service-faq-section h2 {
+        margin-bottom: 20px;
+    }
+
+    .service-faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .service-faq-item {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px 20px;
+    }
+
+    .service-faq-item summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-primary);
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .service-faq-item summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .service-faq-item summary::after {
+        content: "+";
+        font-size: 1.25rem;
+        color: var(--primary-light);
+        font-weight: 700;
+    }
+
+    .service-faq-item[open] summary::after {
+        content: "−";
+    }
+
+    .service-faq-item p {
+        margin: 12px 0 0;
+        color: var(--text-secondary);
+        line-height: 1.65;
+    }
+
     .service-cta-box {
         margin-top: 60px;
         padding: 40px;
@@ -102,7 +218,8 @@
     }
 
     @media (max-width: 768px) {
-        .features-grid-landing {
+        .features-grid-landing,
+        .service-portfolio-grid {
             grid-template-columns: 1fr;
         }
 

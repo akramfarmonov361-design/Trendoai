@@ -67,6 +67,12 @@ def post(post_id):
         return redirect(url_for('web.post_by_slug', slug=p.slug), code=301)
     return redirect(url_for('web.blog'), code=301)
 
+_BOT_UA_PATTERN = re.compile(
+    r'bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegrambot|preview|lighthouse|headless|inspect',
+    re.IGNORECASE,
+)
+
+
 @web_bp.route('/blog/<slug>')
 def post_by_slug(slug):
     """Slug orqali post sahifasi (SEO-friendly)"""
@@ -76,8 +82,13 @@ def post_by_slug(slug):
         return redirect(url_for('web.blog'), code=301)
 
     p = Post.query.filter_by(slug=slug, is_published=True).first_or_404()
-    p.views = (p.views or 0) + 1
-    db.session.commit()
+    ua = request.headers.get('User-Agent', '')
+    if ua and not _BOT_UA_PATTERN.search(ua):
+        try:
+            p.views = (p.views or 0) + 1
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
 
     related_posts = Post.query.filter(
         Post.id != p.id,

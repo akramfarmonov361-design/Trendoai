@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ current_lang or 'uz' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -26,8 +26,8 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ GOOGLE_ADS_ID }}"></script>
     {% endif %}
     {% if FACEBOOK_PIXEL_ID %}
-    <noscript><img height="1" width="1"
-            src="https://www.facebook.com/tr?id={{ FACEBOOK_PIXEL_ID }}&ev=PageView&noscript=1" / class="is-51"></noscript>
+    <noscript><img height="1" width="1" alt=""
+            src="https://www.facebook.com/tr?id={{ FACEBOOK_PIXEL_ID }}&ev=PageView&noscript=1" class="is-51"></noscript>
     {% endif %}
 
     <!-- SEO Meta Tags -->
@@ -36,17 +36,23 @@
         content="{% block meta_keywords %}trendoai, trendo ai, trendo.ai, trendo.uz, trendo uz, trendo sun'iy intellekt, o'zbekistonda ai, chatbot, chat-bot yaratish, telegrambot, telegram bot, ai agent, ai agentlar, biznesni avtomatlashtirish, avtomatizatsiya, sun'iy intellekt, AI yechimlar, dasturlash, telegram bot yaratish, IT yangiliklar, ai loyihalar, ai bilan pul ishlash, sun'iy intellekt orqali, ai loyiha qilish{% endblock %}">
     <meta name="author" content="TrendoAI">
     <meta name="robots" content="{% block meta_robots %}index, follow{% endblock %}">
-    <link rel="canonical" href="{% block canonical_url %}{{ config.SITE_URL }}{{ request.path }}{% endblock %}">
+    {% set raw_canonical %}{% block canonical_url %}{{ config.SITE_URL }}{{ request.path }}{% endblock %}{% endset %}
+    {% set base_canonical = raw_canonical | trim %}
+    {% set query_lang = request.args.get('lang') if request.args.get('lang') in ('ru', 'en') else '' %}
+    {% set effective_canonical = base_canonical ~ ('?lang=' ~ query_lang if query_lang and '?' not in base_canonical else '') %}
+    <link rel="canonical" href="{{ effective_canonical }}">
 
-    <!-- Multilingual SEO hreflang -->
-    <link rel="alternate" hreflang="uz" href="{{ config.SITE_URL }}{{ request.path }}?lang=uz" />
-    <link rel="alternate" hreflang="ru" href="{{ config.SITE_URL }}{{ request.path }}?lang=ru" />
-    <link rel="alternate" hreflang="en" href="{{ config.SITE_URL }}{{ request.path }}?lang=en" />
-    <link rel="alternate" hreflang="x-default" href="{{ config.SITE_URL }}{{ request.path }}" />
+    <!-- Multilingual SEO hreflang (self-canonicalizing) -->
+    {% if '?' not in base_canonical %}
+    <link rel="alternate" hreflang="uz" href="{{ base_canonical }}" />
+    <link rel="alternate" hreflang="ru" href="{{ base_canonical }}?lang=ru" />
+    <link rel="alternate" hreflang="en" href="{{ base_canonical }}?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="{{ base_canonical }}" />
+    {% endif %}
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-    <meta property="og:url" content="{% block og_url %}{{ config.SITE_URL }}{{ request.path }}{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ effective_canonical }}{% endblock %}">
     <meta property="og:title" content="{% block og_title %}TrendoAI — IT avtomatlashtirish yechimlari{% endblock %}">
     <meta property="og:description"
         content="{% block og_description %}Telegram bot, web sayt va AI chatbotlar orqali biznes jarayonlarini avtomatlashtiramiz.{% endblock %}">
@@ -54,7 +60,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="{% block og_image_alt %}TrendoAI - Trending Texnologiyalar{% endblock %}">
-    <meta property="og:locale" content="uz_UZ">
+    <meta property="og:locale" content="{% if current_lang == 'ru' %}ru_RU{% elif current_lang == 'en' %}en_US{% else %}uz_UZ{% endif %}">
     <meta property="og:site_name" content="TrendoAI">
 
     <!-- Twitter -->
@@ -73,7 +79,7 @@
         "name": "TrendoAI",
         "alternateName": ["Trendo AI", "Trendo.ai", "Trendo sun'iy intellekt", "Trendo.uz"],
         "url": "{{ config.SITE_URL }}",
-        "inLanguage": "uz",
+        "inLanguage": "{{ current_lang or 'uz' }}",
         "description": "TrendoAI - O'zbekistonda IT, sun'iy intellekt, Telegram botlar, Web saytlar yaratish bo'yicha professional kompaniya va texnologiya blogi",
         "publisher": {
             "@type": "Organization",

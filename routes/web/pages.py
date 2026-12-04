@@ -11,8 +11,9 @@ from extensions import db
 from models.order import Order
 from models.portfolio import Portfolio
 from models.post import Post
+from models.service import Service
 from routes.web._blueprint import web_bp
-from routes.web.services_routes import PUBLIC_SERVICE_PRICING
+from routes.web.services_routes import PUBLIC_SERVICE_PRICING, SERVICES_DATA
 from services.seed_portfolio import PROJECTS_DATA, resolve_portfolio_image
 from config import POSTS_PER_PAGE, SITE_URL
 
@@ -34,7 +35,7 @@ def index():
     try:
         items = (
             Portfolio.query.filter_by(is_published=True)
-            .order_by(Portfolio.is_featured.desc(), Portfolio.order_index.asc(), Portfolio.created_at.desc())
+            .order_by(Portfolio.is_featured.desc(), Portfolio.created_at.desc())
             .limit(4)
             .all()
         )
@@ -46,7 +47,7 @@ def index():
                 'description': p.description,
                 'image_url': resolve_portfolio_image(p.title, p.image_url, p.category),
                 'technologies': p.technologies or '',
-                'results': p.results or '',
+                'results': p.result or '',
             })
     except Exception:
         featured_portfolio = []
@@ -63,7 +64,55 @@ def index():
                 'results': p.get('result', '') or p.get('results', ''),
             })
 
-    return render_template('services.html', pricing=PUBLIC_SERVICE_PRICING, featured_portfolio=featured_portfolio)
+    modern_service_slugs = [
+        'seo-geo-optimizatsiya',
+        'telegram-mini-app',
+        'ai-agentlar',
+        'instagram-ai-bot',
+        'target-reklama',
+        'ai-video-reklama',
+        'korporativ-ai-rag',
+    ]
+    modern_services = []
+    try:
+        db_modern = (
+            Service.query.filter(Service.slug.in_(modern_service_slugs), Service.is_active == True)
+            .all()
+        )
+        by_slug = {s.slug: s for s in db_modern}
+        for slug in modern_service_slugs:
+            s = by_slug.get(slug)
+            if s:
+                modern_services.append({
+                    'slug': s.slug,
+                    'title': s.title,
+                    'icon': s.icon,
+                    'description': s.description,
+                    'price': s.price,
+                    'features': s.get_features_list()[:3],
+                })
+    except Exception:
+        modern_services = []
+
+    if not modern_services:
+        for slug in modern_service_slugs:
+            data = SERVICES_DATA.get(slug)
+            if data:
+                modern_services.append({
+                    'slug': slug,
+                    'title': data['title'],
+                    'icon': data.get('icon', '✨'),
+                    'description': data.get('description', ''),
+                    'price': data.get('price', ''),
+                    'features': data.get('features', [])[:3],
+                })
+
+    return render_template(
+        'services.html',
+        pricing=PUBLIC_SERVICE_PRICING,
+        featured_portfolio=featured_portfolio,
+        modern_services=modern_services,
+    )
 
 @web_bp.route('/search')
 def search():
@@ -125,7 +174,14 @@ def submit_order():
     allowed_services = {
         'ai_content', 'telegram_bot', 'web_site', 'consulting',
         'smm', 'ai_chatbot', 'target_ads', 'other',
+        *SERVICES_DATA.keys(),
     }
+    try:
+        for s in Service.query.filter_by(is_active=True).with_entities(Service.slug).all():
+            if s.slug:
+                allowed_services.add(s.slug)
+    except Exception:
+        pass
 
     if len(name) < 2 or len(name) > 100:
         flash("Ismingizni 2–100 belgi oralig'ida kiriting.", 'error')
@@ -166,6 +222,7 @@ def submit_order():
         'ai_chatbot': 'AI Chatbot',
         'target_ads': 'Target Reklama',
         'other': 'Boshqa xizmat',
+        **{k: v['title'] for k, v in SERVICES_DATA.items()},
     }
     service_name = service_names.get(service, service)
 

@@ -258,6 +258,15 @@ def create_app(config_overrides=None):
         cleaned = leading_h1_pattern.sub("", s or "", count=1)
         return markdown2.markdown(cleaned, extras=["fenced-code-blocks", "tables", "break-on-newline"], safe_mode="escape")
 
+    @application.template_filter('first_price_digits')
+    def first_price_digits_filter(s, default='1500000'):
+        if s:
+            first_bound = re.split(r'\s*[-–—]\s*', str(s), maxsplit=1)[0]
+            digits = re.sub(r'[^\d]', '', first_bound)
+            if digits and int(digits) > 0:
+                return str(int(digits))
+        return str(default)
+
     # Global Context Processor & Multilingual Support
     @application.context_processor
     def inject_globals():
@@ -620,6 +629,45 @@ def migrate_remove_post_freshness_notes():
         logger.error(f"WARN: Freshness-note cleanup failed: {e}")
 
 
+def seed_missing_services():
+    """SERVICES_DATA dagi yetishmayotgan yangi xizmatlarni bazaga qo'shadi (idempotent)."""
+    import json
+    from services.seed_portfolio import resolve_portfolio_image
+    try:
+        existing_services = {s.slug: s for s in Service.query.all()}
+        added = 0
+        updated = 0
+        base_order = len(existing_services)
+        for key, data in SERVICES_DATA.items():
+            existing = existing_services.get(key)
+            if existing:
+                if existing.image_url and existing.image_url.startswith('/static/images/services/'):
+                    existing.image_url = resolve_portfolio_image(title=data['title'], category=key)
+                    updated += 1
+                continue
+            service = Service(
+                slug=key,
+                title=data['title'],
+                description=data.get('description', ''),
+                full_description=data.get('full_description', ''),
+                price=data.get('price', ''),
+                icon=data.get('icon', ''),
+                features=json.dumps(data.get('features', []), ensure_ascii=False),
+                meta_desc=data.get('meta_desc', ''),
+                image_url=resolve_portfolio_image(title=data['title'], category=key),
+                is_active=True,
+                order=base_order + added,
+            )
+            db.session.add(service)
+            added += 1
+        if added or updated:
+            db.session.commit()
+            logger.info(f"OK: seeded {added} missing service(s), fixed {updated} legacy image path(s).")
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"WARN: Service seeding failed: {e}")
+
+
 def _boot_sequence():
     """Free-tier web service ichida scheduler va webhookni ishga tushirish."""
     try:
@@ -627,6 +675,7 @@ def _boot_sequence():
             init_database()
             with app.app_context():
                 migrate_service_discount_dates()
+                seed_missing_services()
                 migrate_remove_post_freshness_notes()
                 migrate_portfolio_images()
                 from services.seed_portfolio import seed_desktop_portfolios

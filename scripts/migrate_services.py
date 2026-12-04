@@ -9,6 +9,7 @@ from utils.logger import setup_logger
 logger = setup_logger("migrate_services")
 
 from app import app, db, Service, SERVICES_DATA
+from services.seed_portfolio import resolve_portfolio_image
 
 def migrate_services():
     """Migrate services from dictionary to database"""
@@ -23,6 +24,8 @@ def migrate_services():
             # Check if service already exists
             existing = Service.query.filter_by(slug=key).first()
             if existing:
+                if existing.image_url and existing.image_url.startswith('/static/images/services/'):
+                    existing.image_url = resolve_portfolio_image(title=data['title'], category=key)
                 logger.info(f"Skipping {key} (already exists)")
                 continue
                 
@@ -36,7 +39,7 @@ def migrate_services():
                 icon=data.get('icon', ''),
                 features=json.dumps(data.get('features', [])),
                 meta_desc=data.get('meta_desc', ''),
-                image_url=f"/static/images/services/{key}.jpg", # Default path
+                image_url=resolve_portfolio_image(title=data['title'], category=key),
                 is_active=True,
                 order=count
             )

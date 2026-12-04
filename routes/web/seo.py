@@ -81,13 +81,22 @@ def sitemap_xml():
 
     try:
         services_list = Service.query.filter_by(is_active=True).all()
-        for s in services_list:
-            pages.append({
-                'loc': f'{SITE_URL}/services/{s.slug}',
-                'priority': '0.8',
-                'changefreq': 'monthly',
-                'lastmod': '2026-08-15',
-            })
+        if services_list:
+            for s in services_list:
+                pages.append({
+                    'loc': f'{SITE_URL}/services/{s.slug}',
+                    'priority': '0.8',
+                    'changefreq': 'weekly',
+                    'lastmod': site_lastmod,
+                })
+        else:
+            for key in SERVICES_DATA.keys():
+                pages.append({
+                    'loc': f'{SITE_URL}/services/{key}',
+                    'priority': '0.8',
+                    'changefreq': 'weekly',
+                    'lastmod': site_lastmod,
+                })
 
         posts = Post.query.filter_by(is_published=True).order_by(Post.created_at.desc()).all()
         for p in posts:
@@ -162,17 +171,12 @@ def facebook_feed():
         SubElement(item, 'g:title').text = s.title
         SubElement(item, 'g:description').text = s.full_description or s.description
         SubElement(item, 'g:link').text = f"{SITE_URL}/services/{s.slug}"
-        if s.image_url:
-            img_link = s.image_url if s.image_url.startswith('http') else f"{SITE_URL}{s.image_url}"
-        else:
-            img_link = f"{SITE_URL}/static/images/services/{s.slug}.jpg"
+        img_link = _resolve_feed_image(s.image_url, s.title, s.slug, f"service_{s.slug}", SITE_URL)
         SubElement(item, 'g:image_link').text = img_link
         SubElement(item, 'g:brand').text = "TrendoAI"
         SubElement(item, 'g:condition').text = "new"
         SubElement(item, 'g:availability').text = "in stock"
-        raw_price = s.price or '0'
-        price_numeric = re.sub(r'[^0-9]', '', raw_price) or "0"
-        SubElement(item, 'g:price').text = f"{price_numeric} UZS"
+        SubElement(item, 'g:price').text = _format_feed_price(s.price, default_amount=700000)
         SubElement(item, 'g:google_product_category').text = "Software > Business & Productivity Software"
 
     portfolios = Portfolio.query.filter_by(is_published=True).all()
@@ -183,13 +187,12 @@ def facebook_feed():
         SubElement(item, 'g:description').text = p.description
         link = f"{SITE_URL}/portfolio/project/{p.slug}" if p.slug else f"{SITE_URL}/portfolio"
         SubElement(item, 'g:link').text = link
-        SubElement(item, 'g:image_link').text = p.image_url or f"{SITE_URL}/static/img/logo.png"
+        SubElement(item, 'g:image_link').text = _resolve_feed_image(p.image_url, p.title, p.category, f"portfolio_{p.id}", SITE_URL)
         SubElement(item, 'g:brand').text = "TrendoAI"
         SubElement(item, 'g:condition').text = "new"
         SubElement(item, 'g:availability').text = "in stock"
-        raw_price = getattr(p, 'safe_price', None) or '0'
-        price_numeric = re.sub(r'[^0-9]', '', raw_price) or "0"
-        SubElement(item, 'g:price').text = f"{price_numeric} UZS"
+        raw_price = getattr(p, 'safe_price', None) or getattr(p, 'price', None)
+        SubElement(item, 'g:price').text = _format_feed_price(raw_price, default_amount=1500000)
         SubElement(item, 'g:custom_label_0').text = p.category
         SubElement(item, 'g:google_product_category').text = "Software > Business & Productivity Software"
 
@@ -279,11 +282,16 @@ def _resolve_feed_video(p, site_url):
     return v_url if v_url.startswith('http') else f"{site_url}{v_url}"
 
 def _format_feed_price(raw_price, default_amount=700000):
-    """Narxni Meta Commerce kutgan 'XXXXXX UZS' ko'rinishiga keltiradi."""
+    """Narxni Meta Commerce kutgan 'XXXXXX UZS' ko'rinishiga keltiradi.
+
+    Oraliq narxlar ('300,000 - 3,000,000 so'm') berilganda faqat boshlang'ich
+    narx olinadi, aks holda raqamlar qo'shilib ketib noto'g'ri summa chiqadi.
+    """
     if raw_price:
-        cleaned = re.sub(r'[^\d]', '', str(raw_price))
-        if cleaned:
-            return f"{cleaned} UZS"
+        first_bound = re.split(r'\s*[-–—]\s*', str(raw_price), maxsplit=1)[0]
+        cleaned = re.sub(r'[^\d]', '', first_bound)
+        if cleaned and int(cleaned) > 0:
+            return f"{int(cleaned)} UZS"
     return f"{default_amount} UZS"
 
 @web_bp.route('/facebook-catalog.xml')

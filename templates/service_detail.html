@@ -67,6 +67,27 @@
 }
 </script>
 
+{% if service_faqs %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {% for item in service_faqs %}
+        {
+            "@type": "Question",
+            "name": {{ item.q | tojson }},
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": {{ item.a | tojson }}
+            }
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ]
+}
+</script>
+{% endif %}
+
 <script type="application/json" id="pixel-track-data">
 {"contentName": {{ service.title | tojson }},
  "contentCategory": "Service",
@@ -115,6 +136,40 @@
                     </div>
                     {% endfor %}
                 </div>
+
+                {% if related_portfolio %}
+                <section class="service-related-portfolio" aria-labelledby="related-portfolio-heading">
+                    <h2 id="related-portfolio-heading">Ushbu yo'nalishdagi real loyihalarimiz</h2>
+                    <div class="service-portfolio-grid">
+                        {% for rp in related_portfolio %}
+                        <a href="{{ url_for('portfolio_item', slug=rp.slug) if rp.slug else url_for('portfolio') }}" class="service-portfolio-card">
+                            <img src="{{ rp.image_url }}" alt="{{ rp.title }}" width="360" height="202" loading="lazy" decoding="async">
+                            <div class="service-portfolio-body">
+                                <h3>{{ rp.title }}</h3>
+                                <p>{{ (rp.description or '') | truncate(95) }}</p>
+                                {% if rp.results %}
+                                <span class="service-portfolio-result">📈 {{ rp.results | truncate(45) }}</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if service_faqs %}
+                <section class="service-faq-section" aria-labelledby="service-faq-heading">
+                    <h2 id="service-faq-heading">Ko'p so'raladigan savollar</h2>
+                    <div class="service-faq-list">
+                        {% for item in service_faqs %}
+                        <details class="service-faq-item" {% if loop.first %}open{% endif %}>
+                            <summary>{{ item.q }}</summary>
+                            <p>{{ item.a }}</p>
+                        </details>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
 
                 <div class="service-cta-box">
                     <h3>Ushbu xizmat bo'yicha buyurtma bermoqchimisiz?</h3>

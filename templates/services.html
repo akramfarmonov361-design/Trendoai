@@ -312,6 +312,56 @@
 
 </div>
 
+{% if modern_services %}
+<!-- ========== ZAMONAVIY AI VA SEO XIZMATLARI ========== -->
+<section class="home-portfolio-section" id="zamonaviy-xizmatlar" aria-labelledby="modern-services-heading">
+    <div class="home-portfolio-header">
+        <div>
+            <span class="calc-pill">✨ Yangi Zamonaviy Yo'nalishlar</span>
+            <h2 id="modern-services-heading">AI, SEO va Avtomatlashtirish Xizmatlari</h2>
+            <p class="home-portfolio-lead">Google va AI-qidiruvda (GEO) o'sish, Telegram Mini App, avtonom AI-agentlar va Instagram sotuv avtomatlashtirish yechimlari.</p>
+        </div>
+        <a href="{{ url_for('order_page') }}" class="home-portfolio-all-btn">
+            Bepul konsultatsiya →
+        </a>
+    </div>
+
+    <div class="services-grid-new">
+        {% for ms in modern_services %}
+        <article class="service-card-new" id="srv-{{ ms.slug }}">
+            <div class="card-glow"></div>
+            <div class="card-icon">{{ ms.icon }}</div>
+            <h3>
+                <a href="{{ url_for('service_detail', service_key=ms.slug) }}">{{ ms.title }}</a>
+            </h3>
+            <p class="card-desc">{{ ms.description }}</p>
+            {% if ms.features %}
+            <ul class="card-features">
+                {% for feat in ms.features %}
+                <li><span class="check">✓</span> {{ feat }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            <div class="card-price">
+                <span class="price-label">{{ t('price_label', 'Narxi:') }}</span>
+                <div class="price-range">
+                    <span class="price-to">{{ ms.price }}</span>
+                </div>
+            </div>
+            <div class="card-actions">
+                <a href="{{ url_for('order_page') }}?service={{ ms.slug }}" class="btn-order">
+                    {{ t('btn_order_now', '🚀 Buyurtma berish') }}
+                </a>
+                <a href="{{ url_for('service_detail', service_key=ms.slug) }}" class="btn-demo">
+                    {{ t('btn_details', 'Batafsil') }} →
+                </a>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 {% if featured_portfolio %}
 <!-- ========== FEATURED PORTFOLIO SHOWCASE ========== -->
 <section class="home-portfolio-section" aria-labelledby="home-portfolio-heading">

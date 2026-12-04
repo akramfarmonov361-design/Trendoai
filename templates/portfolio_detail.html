@@ -16,8 +16,7 @@
 {% block og_image_alt %}{{ item.title }}{% endblock %}
 
 {% block extra_head %}
-{% set price_digits = (item.price or '') | replace(',', '') | replace(' ', '') | replace('UZS', '') | replace('uzs', '') | replace("so'm", '') | replace('som', '') | replace('$', '') | trim %}
-{% set schema_price = price_digits if price_digits and price_digits.isdigit() else '1500000' %}
+{% set schema_price = item.price | first_price_digits('1500000') %}
 {% set schema_currency = 'USD' if '$' in (item.price or '') else 'UZS' %}
 <!-- JSON-LD for rich snippets in Google Search -->
 <script type="application/ld+json">

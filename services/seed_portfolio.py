@@ -631,14 +631,16 @@ def resolve_portfolio_image(title=None, image_url=None, category=None, for_feed=
 
     if image_url and str(image_url).strip():
         img = str(image_url).strip()
-        if not for_feed:
-            return img
-        if not any(img.endswith(x) for x in ('og-image.jpg', 'hero-social.png', '.svg')):
-            if not img.startswith('http'):
-                img = img.replace('.webp', '.jpg').replace('.png', '.jpg')
-                path = img if img.startswith('/') else '/' + img
-                return f"{prefix}{path}{suffix}"
-            return img
+        # Legacy '/static/images/services/' papkasi diskda mavjud emas — mavzuli haqiqiy rasmga o'tkazamiz
+        if not img.startswith('/static/images/services/'):
+            if not for_feed:
+                return img
+            if not any(img.endswith(x) for x in ('og-image.jpg', 'hero-social.png', '.svg')):
+                if not img.startswith('http'):
+                    img = img.replace('.webp', '.jpg').replace('.png', '.jpg')
+                    path = img if img.startswith('/') else '/' + img
+                    return f"{prefix}{path}{suffix}"
+                return img
 
     t_lower = (title or '').lower()
     cat_lower = (category or '').lower()
