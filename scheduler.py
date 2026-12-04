@@ -21,86 +21,51 @@ from services.ai_service import generate_post_for_seo, get_last_ai_error
 from config import CATEGORIES, SITE_URL, TIMEZONE
 from extensions import db
 
-# 80/20 QOIDASI BO'YICHA 2026-YILNING ENG ZAMONAVIY VA TALABGIR MAVZULARI
+# 100% BIZNES EGALARI VA TADBIRKORLAR UCHUN YUQORI KONVERSIYALI SEO MAVZULARI
 TOPICS = [
-    # 🧠 Zamonaviy AI Modellar va Reasoning (Fikrlash)
-    "Gemini 3.7 Flash va DeepSeek R1: Murakkab biznes mantiqini avtomatlashtirish",
-    "Hybrid Reasoning (Gibrid fikrlash) nima va dasturlashda unumdorlikni qanday 3x oshiradi",
-    "Local LLM (Ollama va vLLM) vs Cloud API: Korxona maxfiyligi uchun qaysi biri ma'qul",
-    "Kichik modellar (SLM) inqilobi: Server xarajatlarini 80% ga kamaytirish usullari",
-    "Google Gemini 3 avlodi: Multimodal AI vositalarini biznesga joriy qilish",
-    "DeepSeek R1 arxitekturasi: Ochiq kodli AI yordamida tejamkor tahliliy tizimlar",
-    "AI Agentlarda Prompt Caching: API xarajatlarini keskin kamaytirish sirlari",
-
-    # 🤖 AI Agentlar va Avtonom Ish Oqimlari (Workflow Automation)
-    "Model Context Protocol (MCP) nima: AI vositalarni ma'lumotlar bazasiga ulashning yangi standarti",
-    "n8n va Gemini AI bilan to'liq avtomatlashtirilgan savdo voronkasi (Sales Pipeline) qurish",
-    "AI SDR (Sales Development Rep): Sayt va Telegramda mijozlar bilan mustaqil savdo qiluvchi agent",
-    "CrewAI va AutoGen: 1 ta xodim o'rniga 5 ta ixtisoslashgan AI agent boshqarish",
-    "RAG 2.0 (Retrieval-Augmented Generation): Kompaniya PDF, Excel va bazalarini AI ga o'rgatish",
-    "Avtonom AI agentlar xavfsizligi: Prompt Injection hujumlaridan himoyalanish",
-    "AI bilan xatoliklarni avtomatik tuzatish va loglarni tahlil qilish tizimi",
-
-    # 📱 Telegram Mini Apps (TMA), Botlar va To'lovlar
-    "Telegram Mini App (TMA) va React/Vue: Nega barcha bizneslar mobil ilovadan TMA ga o'tmoqda",
-    "Telegram Stars va Mahalliy To'lovlar (Click/Payme): Raqamli tovar va xizmatlarni qonuniy sotish",
-    "Telegram botda Webhook vs Polling: 100,000+ faol foydalanuvchiga xizmat ko'rsatish arxitekturasi",
-    "Voice AI Telegram Bot: Ovozli xabarlarni matnga o'girib, aqlli ovozda javob qaytarish",
-    "Telegram Bot orqali to'liq E-commerce do'kon: Savat, buyurtma kuzatish va kassa cheklari",
-    "Telegram Bot va Google Sheets / Notion avtomatik sinxronizatsiyasi",
-    "Telegram Botda Face-ID va Biometrik autentifikatsiya imkoniyatlari",
-
-    # 🌐 Zamonaviy Veb-Dasturlash va Super Tezlik (PageSpeed 99+)
-    "Next.js 15 va React Server Components: Google PageSpeed 99+ ball olish sirlari",
-    "Astro va TailwindCSS bilan o'ta tezkor korporativ landing page qurish",
-    "PWA (Progressive Web App): Saytni foydalanuvchi telefoniga ilova sifatida o'rnatish",
-    "Veb-sayt xavfsizligi: Cloudflare, Rate Limiting va DDoS hujumlaridan ishonchli qalqon",
-    "Google AI Overviews (SGE) davrida SEO strategiyasi: Maqolalarni AI qidiruvlarida 1-o'ringa chiqarish",
-    "WebP va AVIF formatlar: Rasmlar hajmini 85% ga kamaytirib, saytni 0.3 soniyada ochish",
-    "Headless E-commerce: Sayt dizayni va CRM tizimini mustaqil boshqarish afzalliklari",
-
-    # 💼 Haqiqiy Biznes keyslar va ROI (Daromadni 2-3x oshirish)
-    "Restoran va Kafelar uchun Telegram Menyu Bot: Ofitsiantlar yuklamasini 40% ga qisqartirish keysi",
-    "O'quv markazlari va Kurslar uchun CRM + Bot: Lidlar yo'qolishini 0 ga tushirish tajribasi",
-    "Klinikalar va Stomatologiyalar uchun Avtomatik Navbat va Qabul boti",
-    "Uzum Market va Wildberries sotuvchilari uchun AI narx monitoringi va avto-javob",
-    "Rieltorlik va Ko'chmas mulk agentliklari uchun AI maslahatchi: Mijoz saralash (Lead Qualification)",
-    "Avtoservis va Yetkazib berish xizmatlarini Telegram orqali boshqarish",
-    "AmoCRM va Bitrix24 ga Gemini AI ulash: Sotuvchilarga real vaqtda maslahat beruvchi tizim",
-
-    # 🛠 Texnik Arxitektura va Dasturlash Asboblari
-    "FastAPI va Async Python: Yuqori yuklamali AI backend arxitekturasi",
-    "PostgreSQL va pgvector: AI uchun qidiruv va tavsiya tizimlari yaratish",
-    "Docker va CI/CD (GitHub Actions): Loyihani 1 bosishda serverga yangilash",
-    "Redis Caching va Celery: Og'ir vazifalarni fonda tezkor bajarish",
-    "API xavfsizligi: JWT, OAuth2 va API Rate Limiting qoidalari",
-
-    # 🇺🇿 O'zbekiston IT Bozori va Trendlari
-    "O'zbekistonda B2B AI yechimlari: Qaysi sohalar avtomatlashtirishga eng ko'p ehtiyoj sezmoqda",
-    "IT Outsourcing va Mahalliy xizmatlar: Sifatli dasturiy ta'minot yaratish mezonlari",
-    "Raqamli O'zbekiston: Milliy to'lov tizimlari va davlat xizmatlari API integratsiyasi",
-
-    # 🔍 Yangi SEO, GEO va Zamonaviy AI Xizmatlar Klasteri
-    "SEO va GEO (AI-Qidiruv) optimizatsiya: O'zbekistonda saytni Google TOP-10 va ChatGPT/Gemini javoblariga chiqarish",
-    "Google va Yandex'dan bepul mijoz olish: O'zbek bizneslari uchun texnik SEO va Local SEO qo'llanma",
-    "Telegram Mini App (TMA) vs Mobil ilova: Kichik va o'rta biznes uchun qaysi biri 3x foydali",
-    "Telegram Mini App orqali internet-do'kon ochish: Payme, Click va CRM integratsiyasi",
-    "n8n va AI-agentlar yordamida biznes jarayonlarini 80% avtomatlashtirish: Amaliy qo'llanma",
-    "Instagram Direct va kommentariyalarda AI sotuv boti: Targetdan kelgan lidlarni yo'qotmaslik usuli",
-    "Meta Conversions API (CAPI) nima va nega Instagram target reklamasi narxini 35% ga arzonlashtiradi",
-    "AI Video va Brend Avatarlar: Studiyasiz Reels va Uzum/Wildberries uchun reklama kreativlari yaratish",
-    "Korporativ AI Bilimlar Bazasi (Private RAG): Kompaniya hujjatlari bilan xavfsiz ishlovchi ichki tizim",
-    "O'zbekistonda AI chatbot va ovozli assistent narxlari va biznes uchun ROI hisobi",
-
-    # 💰 Yuqori Konversiyali B2B Tijorat va Mijozlar uchun Mavzular
+    # 💰 Narxlar, ROI va Qaror Qabul Qilish (Tijorat so'rovlari)
     "Toshkentda veb-sayt yaratish narxi 2026: Landing, korporativ sayt va internet-do'kon taqqoslash",
     "Biznes uchun Telegram bot narxi va qancha vaqtda o'zini oqlaydi (ROI hisobi)",
-    "AmoCRM vs Bitrix24: O'zbekiston kichik va o'rta biznesi uchun qaysi CRM yaxshiroq",
-    "Internet-do'kon uchun Payme, Click va Uzum Nasiya ulash: To'liq qo'llanma",
-    "Instagram Direct'da mijoz yo'qotmaslik: 24/7 AI sotuv botini biznesga ulash bosqichlari",
-    "Google va Yandex TOP-10 ga chiqish: Yangi sayt uchun 90 kunlik SEO reja",
+    "Telegram Mini App (TMA) vs Mobil ilova: Kichik va o'rta biznes uchun qaysi biri 3x foydali",
     "Telegram Mini App vs Oddiy Telegram Bot: Do'kon va restoranlar uchun qaysi biri ko'proq sotadi",
+    "AmoCRM vs Bitrix24: O'zbekiston kichik va o'rta biznesi uchun qaysi CRM yaxshiroq",
+    "AI Sotuv Boti vs Yangi Menejer yollash: Qaysi biri biznesga arzonroq va ko'proq foyda keltiradi",
+    "O'zbekistonda AI chatbot va ovozli assistent narxlari va biznes uchun ROI hisobi",
+    "Internet-do'kon uchun Payme, Click va Uzum Nasiya ulash: To'liq qo'llanma",
+
+    # 🏭 Sohalar Bo'yicha Avtomatlashtirish va Sotuv O'sishi (Case & Playbook)
+    "Restoran va Kafelar uchun Telegram Menyu Bot: Ofitsiantlar yuklamasini 40% ga qisqartirish keysi",
+    "Klinikalar va Stomatologiyalar uchun Avtomatik Navbat va AI Qabul tizimi",
+    "O'quv markazlari va Kurslar uchun CRM + Bot: Lidlar yo'qolishini 0 ga tushirish tajribasi",
+    "Kiyim va Kosmetika do'konlari uchun Telegram Mini App: Qaytib xarid qilishni 2 barobar oshirish",
+    "Rieltorlik va Ko'chmas mulk agentliklari uchun AI maslahatchi: Issiq mijozlarni avtomatik saralash",
+    "Mebel va Qurilish kompaniyalari uchun kalkulyatorli sayt va CRM integratsiyasi",
+    "Go'zallik salonlari va Barbershoplar uchun 24/7 onlayn yozilish boti",
+    "Avtoservis va Yetkazib berish xizmatlarini Telegram va CRM orqali boshqarish",
+    "Turizm agentliklari uchun turlarni avtomatik hisoblaydigan AI sotuv assistenti",
+    "Ulgurji B2B savdo korxonalari uchun shaxsiy kabinet va avtomatik buyurtma platformasi",
+    "Uzum Market va Wildberries sotuvchilari uchun narx monitoringi va avtomatik hisobot boti",
+
+    # 📈 Google, Yandex, GEO va Marketing Samaradorligi
+    "SEO va GEO (AI-Qidiruv) optimizatsiya: O'zbekistonda saytni Google TOP-10 va ChatGPT/Gemini javoblariga chiqarish",
+    "Google va Yandex TOP-10 ga chiqish: Yangi sayt uchun 90 kunlik SEO reja",
+    "Google va Yandex'dan bepul mijoz olish: O'zbek bizneslari uchun texnik SEO va Local SEO qo'llanma",
+    "Google Maps va Yandex Kartada biznesni 1-o'ringa chiqarish: Mahalliy mijozlar oqimini oshirish",
+    "Instagram Direct'da mijoz yo'qotmaslik: 24/7 AI sotuv botini biznesga ulash bosqichlari",
+    "Instagram Direct va kommentariyalarda AI sotuv boti: Targetdan kelgan lidlarni yo'qotmaslik usuli",
     "Target reklama nega qimmatlashmoqda va Meta CAPI yordamida lid narxini qanday tushirish mumkin",
+    "Meta Conversions API (CAPI) nima va nega Instagram target reklamasi narxini 35% ga arzonlashtiradi",
+    "AI Video va Brend Avatarlar: Studiyasiz Reels va Uzum/Wildberries uchun reklama kreativlari yaratish",
+
+    # ⚙️ Rahbar Nazorati, AI-Agentlar va Biznes Jarayonlari
+    "n8n va AI-agentlar yordamida biznes jarayonlarini 80% avtomatlashtirish: Amaliy qo'llanma",
+    "Sotuv bo'limiga AI ulash: Har bir mijozga 10 soniyada javob beruvchi aqlli tizim",
+    "AI Ovozli Assistent (Call-markaz): Kiruvchi qo'ng'iroqlarni yo'qotmasdan 24/7 qabul qilish",
+    "Korporativ AI Bilimlar Bazasi (Private RAG): Kompaniya hujjatlari bilan xavfsiz ishlovchi ichki tizim",
+    "Rahbar uchun real-vaqt Dashboard: Excel o'rniga Telegramdan kunlik foyda va sotuvni kuzatish",
+    "Telegram Mini App orqali internet-do'kon ochish: Payme, Click va CRM integratsiyasi",
+    "O'zbekistonda B2B AI yechimlari: Qaysi sohalar avtomatlashtirishga eng ko'p ehtiyoj sezmoqda",
+    "IT kompaniya tanlash mezonlari: Sayt yoki bot buyurtma qilishda pul kuyib ketmasligi uchun 7 qoida",
 ]
 
 _CATEGORY_RULES = (

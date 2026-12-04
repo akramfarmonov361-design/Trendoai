@@ -122,6 +122,12 @@ def test_infer_category_for_topic_and_resolve_service():
     for t_sample in scheduler.TOPICS:
         assert scheduler.infer_category_for_topic(t_sample) in config.CATEGORIES
 
+    assert len(scheduler.TOPICS) >= 30
+    dev_jargon = ("jwt", "pgvector", "celery", "ollama", "astro", "fastapi", "docker")
+    topics_joined = " ".join(scheduler.TOPICS).lower()
+    for term in dev_jargon:
+        assert term not in topics_joined, f"Unexpected dev jargon '{term}' in business-focused TOPICS"
+
     assert ai_service.resolve_service_for_topic("SEO va GEO optimizatsiya")["slug"] == "seo-geo-optimizatsiya"
     assert ai_service.resolve_service_for_topic("Telegram Mini App yaratish")["slug"] == "telegram-mini-app"
     assert ai_service.resolve_service_for_topic("Instagram Direct bot")["slug"] == "instagram-ai-bot"
