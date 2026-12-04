@@ -91,7 +91,58 @@ TOPICS = [
     "AI Video va Brend Avatarlar: Studiyasiz Reels va Uzum/Wildberries uchun reklama kreativlari yaratish",
     "Korporativ AI Bilimlar Bazasi (Private RAG): Kompaniya hujjatlari bilan xavfsiz ishlovchi ichki tizim",
     "O'zbekistonda AI chatbot va ovozli assistent narxlari va biznes uchun ROI hisobi",
+
+    # 💰 Yuqori Konversiyali B2B Tijorat va Mijozlar uchun Mavzular
+    "Toshkentda veb-sayt yaratish narxi 2026: Landing, korporativ sayt va internet-do'kon taqqoslash",
+    "Biznes uchun Telegram bot narxi va qancha vaqtda o'zini oqlaydi (ROI hisobi)",
+    "AmoCRM vs Bitrix24: O'zbekiston kichik va o'rta biznesi uchun qaysi CRM yaxshiroq",
+    "Internet-do'kon uchun Payme, Click va Uzum Nasiya ulash: To'liq qo'llanma",
+    "Instagram Direct'da mijoz yo'qotmaslik: 24/7 AI sotuv botini biznesga ulash bosqichlari",
+    "Google va Yandex TOP-10 ga chiqish: Yangi sayt uchun 90 kunlik SEO reja",
+    "Telegram Mini App vs Oddiy Telegram Bot: Do'kon va restoranlar uchun qaysi biri ko'proq sotadi",
+    "Target reklama nega qimmatlashmoqda va Meta CAPI yordamida lid narxini qanday tushirish mumkin",
 ]
+
+_CATEGORY_RULES = (
+    ("Texnik Yo'riqnomalar", (
+        "jwt", "oauth", "rate limit", "api xavfsiz", "prompt injection",
+        "fastapi", "postgresql", "pgvector", "docker", "ci/cd", "redis",
+        "celery", "cloudflare", "ddos", "webhook vs polling", "slm",
+        "ollama", "vllm", "prompt caching", "arxitektura", "xavfsizlik",
+    )),
+    ("Case Studies", (
+        "keys", "roi", "tajribasi", "restoran", "kafe", "klinika",
+        "stomatologiya", "o'quv markaz", "rieltor", "avtoservis",
+        "qisqartirish", "oshirish",
+    )),
+    ("Telegram Botlar", ("telegram", "tma", "mini app", "bot")),
+    ("Web Saytlar", (
+        "sayt", "landing", "seo", "geo", "next.js", "astro",
+        "pwa", "webp", "avif", "e-commerce", "headless",
+        "google top", "yandex", "internet-do'kon",
+    )),
+    ("Avtomatlashtirish", (
+        "avtomat", "n8n", "make", "crm", "amocrm", "bitrix",
+        "uzum", "wildberries", "target", "capi", "pixel",
+        "video", "avatar", "reels", "mcp", "pipeline", "agent",
+    )),
+    ("AI Chatbotlar", (
+        "chatbot", "chat-bot", "rag", "bilimlar bazasi", "gemini",
+        "deepseek", "multimodal", "ovozli", "voice",
+        "instagram direct", "whatsapp", "ai",
+    )),
+)
+
+
+def infer_category_for_topic(topic: str) -> str:
+    """Mavzudan kelib chiqib eng mos blog kategoriyasini aniqlaydi."""
+    text = (topic or "").lower()
+    for cat_name, keywords in _CATEGORY_RULES:
+        if any(kw in text for kw in keywords):
+            if cat_name in CATEGORIES:
+                return cat_name
+    return "Avtomatlashtirish" if "Avtomatlashtirish" in CATEGORIES else CATEGORIES[0]
+
 
 
 
@@ -184,7 +235,7 @@ def generate_and_publish_post(topic=None, category=None, force=False):
             except Exception:
                 selected_topic = random.choice(TOPICS)
 
-        selected_category = category if category else random.choice(CATEGORIES)
+        selected_category = category if category else infer_category_for_topic(selected_topic)
 
         logger.info(f"[scheduler] Tanlangan trend mavzu: {selected_topic}")
         logger.info(f"[scheduler] Kategoriya: {selected_category}")

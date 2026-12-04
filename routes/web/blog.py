@@ -96,7 +96,10 @@ def post_by_slug(slug):
         Post.is_published == True
     ).order_by(Post.created_at.desc()).limit(3).all()
 
-    return render_template('post.html', post=p, related_posts=related_posts)
+    from services.ai_service import resolve_service_for_topic
+    recommended_service = resolve_service_for_topic(f"{p.title or ''} {p.topic or ''} {p.category or ''}")
+
+    return render_template('post.html', post=p, related_posts=related_posts, recommended_service=recommended_service)
 
 @web_bp.route('/rss')
 def rss_feed():

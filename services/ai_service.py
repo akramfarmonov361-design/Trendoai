@@ -257,46 +257,93 @@ _SERVICE_CTA_RULES = (
 )
 
 
+def resolve_service_for_topic(text):
+    """Matn yoki mavzuga eng mos TrendoAI xizmati ma'lumotlarini qaytaradi."""
+    text_lower = (text or "").lower()
+    target_path, target_label = "/services/ai_chatbot", "AI Chatbot Yaratish"
+    for keywords, path, label in _SERVICE_CTA_RULES:
+        if any(kw in text_lower for kw in keywords):
+            target_path, target_label = path, label
+            break
+
+    slug = target_path.rsplit("/", 1)[-1]
+    icon = "🚀"
+    description = f"TrendoAI jamoasi bilan {target_label} xizmatini biznesingizga tez va sifatli joriy qiling."
+    price = "Kelishuv asosida"
+    try:
+        from routes.web.services_routes import SERVICES_DATA
+        srv = SERVICES_DATA.get(slug)
+        if srv:
+            target_label = srv.get("title") or target_label
+            icon = srv.get("icon") or icon
+            description = srv.get("description") or description
+            price = srv.get("price") or price
+    except Exception:
+        pass
+
+    return {
+        "slug": slug,
+        "path": target_path,
+        "title": target_label,
+        "icon": icon,
+        "description": description,
+        "price": price,
+    }
+
+
 def _append_service_cta(content, topic):
     body = (content or "").rstrip()
     if not body or "/services/" in body:
         return body
 
-    topic_lower = (topic or "").lower()
-    target_path, target_label = "/services/ai_chatbot", "AI Chatbot Yaratish"
-    for keywords, path, label in _SERVICE_CTA_RULES:
-        if any(kw in topic_lower for kw in keywords):
-            target_path, target_label = path, label
-            break
-
+    srv = resolve_service_for_topic(topic)
     cta = (
         "\n\n---\n\n"
         f"**Biznesingiz uchun yechim kerakmi?** TrendoAI jamoasi "
-        f"[{target_label}](https://trendoai.uz{target_path}) xizmatini taklif qiladi — "
+        f"[{srv['title']}](https://trendoai.uz{srv['path']}) xizmatini taklif qiladi — "
         f"[bepul konsultatsiya](https://trendoai.uz/order) orqali loyihangiz bo'yicha aniq smeta oling."
     )
     return f"{body}{cta}"
 
 
+def _build_seo_post_prompt(topic, current_date_str, grounded=True):
+    grounding_note = (
+        "- Google Search grounding yoqilgan: statistikalar, narxlar va faktlarni faqat qidiruvdan tasdiqlangan holda yozing."
+        if grounded
+        else "- Tasdiqlanmagan aniq model versiyasi raqamlarini (masalan GPT-5, Gemini 9) to'qib chiqarmang."
+    )
+    return (
+        f"Siz TrendoAI uchun O'zbekistondagi tadbirkorlar va IT mutaxassislarga mo'ljallangan professional SEO va GEO maqola muallifisiz.\n"
+        f"Mavzu: {topic}\n"
+        f"Sana: {current_date_str}\n\n"
+        f"QAT'IY TALABLAR:\n"
+        f"1. Til va uslub: Sof, tushunarli va ravon o'zbek tili (lotin alifbosi). Quruq umumiy gaplarsiz, amaliy va biznesga foydali tilda yozing.\n"
+        f"2. Hajmi: 900–1300 so'z.\n"
+        f"3. title: 50–65 belgili jozibali SEO sarlavha (oxiriga '- TrendoAI' qo'shmang).\n"
+        f"4. meta_description: 140–160 belgili, Google qidiruvida bosishga undaydigan aniq tavsif.\n"
+        f"5. keywords: vergul bilan ajratilgan 5–6 ta aniq kalit so'z.\n"
+        f"6. content (Markdown) tuzilishi:\n"
+        f"   - Kirish (2–3 ta qisqa gap: muammo va o'quvchi oladigan foyda). Maqola boshiga sarlavhani # yoki ## qilib qaytadan yozmang.\n"
+        f"   - 4–6 ta mazmunli ## H2 bo'limi (va kerakli joylarda ### H3 hamda ro'yxatlar).\n"
+        f"   - Kamida 1 ta Markdown taqqoslash jadvali (masalan: yechim variantlari, muddatlar yoki O'zbekiston bozori bo'yicha taxminiy xarajat/ROI).\n"
+        f"   - O'zbekiston biznesi (Toshkent / hududlar, Payme/Click, Telegram/Instagram) kontekstida 1 ta aniq amaliy misol yoki bosqichma-bosqich cheklist.\n"
+        f"   - ## Ko'p so'raladigan savollar bo'limi (3 ta qisqa, aniq savol-javob).\n"
+        f"   - Qisqa ## Xulosa.\n"
+        f"{grounding_note}\n\n"
+        f"Faqat toza JSON formatida qaytaring (boshqa matn yozmang): "
+        f"{{\"title\": \"...\", \"meta_description\": \"...\", \"keywords\": \"...\", \"content\": \"...\"}}"
+    )
+
+
 def generate_post_for_seo(topic):
     current_date_str = datetime.now().strftime("%Y-%m-%d")
-    realtime_rules = "- Google Search grounding ishlayapti. Tez ozgaradigan faktlar... faqat qidiruv orqali tasdiqlangan bo'lsa yozing."
-    prompt = (
-        f"Siz TrendoAI uchun professional SEO maqola yozuvchisiz.\n"
-        f"Mavzu: {topic}\nSana: {current_date_str}\n{realtime_rules}\n"
-        f"Faqat JSON formatida qaytaring: {{\"title\": \"...\", \"meta_description\": \"...\", \"keywords\": \"...\", \"content\": \"...\"}}"
-    )
+    prompt = _build_seo_post_prompt(topic, current_date_str, grounded=True)
 
     try:
         res = generate_text(prompt, use_grounding=True, parse_json=True)
         if not res:
             logger.warning("[generate_post_for_seo] Grounding javob bermadi, oddiy rejimda qayta urinilmoqda...")
-            fallback_prompt = (
-                f"Siz TrendoAI uchun professional SEO maqola yozuvchisiz.\n"
-                f"Mavzu: {topic}\nSana: {current_date_str}\n"
-                f"- Tasdiqlanmagan aniq model versiyasi raqamlarini (masalan GPT-5, Gemini 9) to'qib chiqarmang.\n"
-                f"Faqat JSON formatida qaytaring: {{\"title\": \"...\", \"meta_description\": \"...\", \"keywords\": \"...\", \"content\": \"...\"}}"
-            )
+            fallback_prompt = _build_seo_post_prompt(topic, current_date_str, grounded=False)
             res = generate_text(fallback_prompt, use_grounding=False, parse_json=True)
         if not res:
             return None

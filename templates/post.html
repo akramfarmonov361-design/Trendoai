@@ -132,8 +132,31 @@
 
             <!-- Article Content -->
             <div class="article-content" id="article-body">
-                {{ post.content | markdown | safe }}
+                {{ post.content | markdown_body | safe }}
             </div>
+
+            {% if recommended_service %}
+            <!-- Contextual Service Recommendation CTA -->
+            <section class="article-service-cta" aria-label="Tavsiya etilgan xizmat">
+                <div class="article-service-cta-head">
+                    <span class="article-service-cta-icon">{{ recommended_service.icon }}</span>
+                    <div>
+                        <span class="article-service-cta-kicker">Tavsiya etilgan xizmat</span>
+                        <h3>{{ recommended_service.title }}</h3>
+                    </div>
+                    <span class="article-service-cta-price">{{ recommended_service.price }}</span>
+                </div>
+                <p>{{ recommended_service.description }}</p>
+                <div class="article-service-cta-actions">
+                    <a href="{{ url_for('service_detail', service_key=recommended_service.slug) }}" class="article-service-btn-outline">
+                        Batafsil →
+                    </a>
+                    <a href="{{ url_for('order_page') }}?service={{ recommended_service.slug }}" class="article-service-btn-primary">
+                        🚀 Bepul konsultatsiya
+                    </a>
+                </div>
+            </section>
+            {% endif %}
 
             <!-- Tags -->
             {% if post.keywords %}
@@ -172,7 +195,7 @@
             </div>
 
 
-            {% if post.image_prompt %}
+            {% if post.image_prompt and session.get('logged_in') %}
             <div class="article-image-prompt-box is-76">
                 <h4 class="is-77">Rasm prompti (tahrirlash uchun)</h4>
                 <pre id="image-prompt-text" class="is-78">{{ post.image_prompt }}</pre>
@@ -211,9 +234,15 @@
         <!-- CTA Widget -->
         <div class="sidebar-widget cta-widget">
             <div class="cta-inner">
+                {% if recommended_service %}
+                <h3>{{ recommended_service.title }} 🚀</h3>
+                <p>{{ recommended_service.description | truncate(95) }}</p>
+                <a href="{{ url_for('service_detail', service_key=recommended_service.slug) }}" class="cta-sidebar-btn">Xizmat bilan tanishish →</a>
+                {% else %}
                 <h3>Sizga sayt yoki bot kerakmi? 🚀</h3>
                 <p>TrendoAI jamoasi sizning biznesingiz uchun professional yechimlarni taklif etadi.</p>
                 <a href="{{ url_for('index') }}" class="cta-sidebar-btn">Xizmatlarni ko'rish</a>
+                {% endif %}
             </div>
         </div>
     </aside>

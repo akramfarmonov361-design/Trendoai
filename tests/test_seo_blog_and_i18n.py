@@ -107,3 +107,73 @@ def test_dynamic_gemini_api_key_discovery(monkeypatch):
     voice_keys = voice_service.get_gemini_api_key_candidates()
     for expected in ("key_4", "key_10", "key_list_a", "key_list_b"):
         assert expected in voice_keys
+
+
+def test_infer_category_for_topic_and_resolve_service():
+    import config
+    import scheduler
+
+    assert scheduler.infer_category_for_topic("API Xavfsizligi: JWT, OAuth2 va Rate Limiting") == "Texnik Yo'riqnomalar"
+    assert scheduler.infer_category_for_topic("Telegram Mini App vs Oddiy Telegram Bot") == "Telegram Botlar"
+    assert scheduler.infer_category_for_topic("Google va Yandex TOP-10 ga chiqish: 90 kunlik SEO reja") == "Web Saytlar"
+    assert scheduler.infer_category_for_topic("Restoran va Kafelar uchun Telegram Menyu Bot ROI") == "Case Studies"
+    assert scheduler.infer_category_for_topic("AmoCRM vs Bitrix24: CRM integratsiya") == "Avtomatlashtirish"
+
+    for t_sample in scheduler.TOPICS:
+        assert scheduler.infer_category_for_topic(t_sample) in config.CATEGORIES
+
+    assert ai_service.resolve_service_for_topic("SEO va GEO optimizatsiya")["slug"] == "seo-geo-optimizatsiya"
+    assert ai_service.resolve_service_for_topic("Telegram Mini App yaratish")["slug"] == "telegram-mini-app"
+    assert ai_service.resolve_service_for_topic("Instagram Direct bot")["slug"] == "instagram-ai-bot"
+    assert ai_service.resolve_service_for_topic("Meta CAPI va Target reklama")["slug"] == "target-reklama"
+    assert ai_service.resolve_service_for_topic("n8n AI agentlar")["slug"] == "ai-agentlar"
+
+
+def test_blog_post_renders_contextual_service_cta_and_hides_prompt_for_guests(monkeypatch):
+    from models.post import Post
+
+    monkeypatch.setitem(app.config, "TESTING", True)
+    slug = "test-contextual-service-cta-post"
+
+    def _cleanup():
+        with app.app_context():
+            Post.query.filter_by(slug=slug).delete()
+            db.session.commit()
+
+    _cleanup()
+    with app.app_context():
+        db.create_all()
+        db.session.add(
+            Post(
+                title="SEO va GEO orqali Google TOPga chiqish",
+                slug=slug,
+                topic="Google va Yandex TOP-10 ga chiqish: SEO reja",
+                category="Web Saytlar",
+                content="# SEO va GEO orqali Google TOPga chiqish\n\n## Birinchi bo'lim\nMatn.",
+                image_prompt="Internal secret prompt for generator",
+                is_published=True,
+            )
+        )
+        db.session.commit()
+
+    client = app.test_client()
+    try:
+        resp_guest = client.get(f"/blog/{slug}")
+        assert resp_guest.status_code == 200
+        html_guest = resp_guest.get_data(as_text=True)
+        assert "/services/seo-geo-optimizatsiya" in html_guest
+        assert "Tavsiya etilgan xizmat" in html_guest
+        assert "Internal secret prompt for generator" not in html_guest
+        # markdown_body strips duplicate leading '# Title' inside article-body
+        assert html_guest.count("SEO va GEO orqali Google TOPga chiqish") >= 1
+        assert "<h1>SEO va GEO orqali Google TOPga chiqish</h1>" in html_guest
+
+        with client.session_transaction() as sess:
+            sess["logged_in"] = True
+            sess["username"] = "admin"
+
+        resp_admin = client.get(f"/blog/{slug}")
+        assert resp_admin.status_code == 200
+        assert "Internal secret prompt for generator" in resp_admin.get_data(as_text=True)
+    finally:
+        _cleanup()
