@@ -83,6 +83,97 @@
     }
     </script>
 
+    <!-- Google, Yandex & AI Search Traffic Section -->
+    <section class="traffic-section" aria-labelledby="traffic-section-heading">
+        <div class="traffic-header">
+            <h2 id="traffic-section-heading">🔍 Google, Yandex va AI-Qidiruv Trafiki (30 kun)</h2>
+            <div class="analytics-status-badges">
+                <span class="status-pill {{ 'status-pill-ok' if ga4_connected else 'status-pill-warn' }}">
+                    GA4: {{ 'Ulangan' if ga4_connected else 'Render ENV kiritilmagan' }}
+                </span>
+                <span class="status-pill {{ 'status-pill-ok' if ym_connected else 'status-pill-warn' }}">
+                    Yandex Metrika: {{ 'Ulangan' if ym_connected else 'Render ENV kiritilmagan' }}
+                </span>
+            </div>
+        </div>
+
+        {% set tr = traffic_summary.totals if traffic_summary else {} %}
+        <div class="stats-cards traffic-cards">
+            <div class="stat-card">
+                <div class="stat-icon">🔎</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ tr.google | default(0) }}</span>
+                    <span class="stat-label">Google Qidiruv</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🟡</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ tr.yandex | default(0) }}</span>
+                    <span class="stat-label">Yandex Qidiruv</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🤖</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ tr.ai_search | default(0) }}</span>
+                    <span class="stat-label">AI-Qidiruv (ChatGPT / Gemini)</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✈️</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ tr.telegram | default(0) }}</span>
+                    <span class="stat-label">Telegram</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📸</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ tr.instagram_fb | default(0) }}</span>
+                    <span class="stat-label">Instagram / FB</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌐</div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ tr.direct | default(0) }}</span>
+                    <span class="stat-label">To'g'ridan-to'g'ri (Direct)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="recent-posts traffic-table-wrap">
+            <h3>🏆 Qidiruv tizimlaridan eng ko'p kirilgan sahifalar</h3>
+            {% if traffic_summary and traffic_summary.top_search_pages %}
+            <table class="posts-table">
+                <thead>
+                    <tr>
+                        <th>Sahifa</th>
+                        <th>Google</th>
+                        <th>Yandex</th>
+                        <th>AI-Qidiruv</th>
+                        <th>Jami</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in traffic_summary.top_search_pages %}
+                    <tr>
+                        <td><a href="{{ row.path }}" target="_blank">{{ row.path }}</a></td>
+                        <td>{{ row.google }}</td>
+                        <td>{{ row.yandex }}</td>
+                        <td>{{ row.ai_search }}</td>
+                        <td><strong>{{ row.visits }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty-message">Hozircha Google, Yandex yoki AI-qidiruvdan tashriflar qayd etilmagan. Tashriflar avtomatik ravishda yig'ila boshlaydi.</p>
+            {% endif %}
+        </div>
+    </section>
+
     <!-- Quick Actions -->
     <div class="quick-actions">
         <h2>⚡ Tezkor Amallar</h2>

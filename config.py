@@ -184,6 +184,8 @@ TELEGRAM_WEBHOOK_SECRET = _normalize_webhook_secret(_RAW_TELEGRAM_WEBHOOK_SECRET
 # ========== ANALYTICS & REMARKETING ==========
 # Google Analytics 4 (G-XXXXXXXXXX formatida)
 GA4_ID = os.getenv("GA4_ID")
+# Yandex Metrika Counter ID (faqat raqamlar, masalan: 98765432)
+YANDEX_METRIKA_ID = os.getenv("YANDEX_METRIKA_ID")
 # Google Ads Remarketing (AW-XXXXXXXXXX formatida)
 GOOGLE_ADS_ID = os.getenv("GOOGLE_ADS_ID")
 # Facebook Pixel ID (faqat raqamlar)
@@ -206,6 +208,7 @@ _CSP_DIRECTIVES = [
     (
         "script-src 'self' "
         "https://www.googletagmanager.com https://www.google-analytics.com "
+        "https://mc.yandex.ru https://mc.yandex.com "
         "https://connect.facebook.net https://telegram.org"
     ),
     # Shablonlarda style="" atributi ham, <style> bloki ham qolmadi:
@@ -223,10 +226,11 @@ _CSP_DIRECTIVES = [
         "connect-src 'self' "
         "https://www.google-analytics.com https://region1.google-analytics.com "
         "https://analytics.google.com https://stats.g.doubleclick.net "
+        "https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru "
         "https://www.facebook.com"
     ),
-    # Meta Pixel iframe fallback ishlatadi (brauzerda tasdiqlangan)
-    "frame-src 'self' https://www.youtube.com https://www.facebook.com",
+    # Meta Pixel va Yandex Metrika iframe fallback ishlatadi
+    "frame-src 'self' https://www.youtube.com https://www.facebook.com https://mc.yandex.ru",
     "media-src 'self' https:",
     "worker-src 'self'",
     "manifest-src 'self'",

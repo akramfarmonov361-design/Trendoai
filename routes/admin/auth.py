@@ -99,6 +99,11 @@ def admin_dashboard():
         'AI': Portfolio.query.filter_by(category='ai').count(),
     }
 
+    from config import GA4_ID, YANDEX_METRIKA_ID
+    from services.traffic_service import get_traffic_summary
+
+    traffic_summary = get_traffic_summary(days=30)
+
     return render_template('admin/dashboard.html',
                            total_posts=total_posts,
                            published_posts=published_posts,
@@ -111,4 +116,7 @@ def admin_dashboard():
                            days_labels=days_labels,
                            orders_data=orders_data,
                            cat_labels=list(cat_counts.keys()),
-                           cat_values=list(cat_counts.values()))
+                           cat_values=list(cat_counts.values()),
+                           traffic_summary=traffic_summary,
+                           ga4_connected=bool(GA4_ID),
+                           ym_connected=bool(YANDEX_METRIKA_ID))

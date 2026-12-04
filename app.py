@@ -46,6 +46,7 @@ from config import (
     VAPID_CLAIMS_SUB,
     VAPID_PRIVATE_KEY,
     VAPID_PUBLIC_KEY,
+    YANDEX_METRIKA_ID,
 )
 from extensions import csrf, db, migrate
 from models import (
@@ -59,6 +60,7 @@ from models import (
     PushSubscription,
     Service,
     TelegramUser,
+    TrafficStat,
 )
 from routes import admin_bp, api_bp, web_bp
 from routes.web import PUBLIC_SERVICE_PRICING, SERVICES_DATA
@@ -295,6 +297,7 @@ def create_app(config_overrides=None):
                 'VAPID_PUBLIC_KEY': application.config.get('VAPID_PUBLIC_KEY')
             },
             'GA4_ID': GA4_ID,
+            'YANDEX_METRIKA_ID': YANDEX_METRIKA_ID,
             'GOOGLE_ADS_ID': GOOGLE_ADS_ID,
             'FACEBOOK_PIXEL_ID': FACEBOOK_PIXEL_ID,
             'categories': CATEGORIES,
@@ -354,6 +357,10 @@ def create_app(config_overrides=None):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'SAMEORIGIN'
         response.headers['Vary'] = 'Accept-Encoding, Accept, Cookie'
+
+        from services.traffic_service import record_public_visit
+        record_public_visit(request, response)
+
         return response
 
     return application

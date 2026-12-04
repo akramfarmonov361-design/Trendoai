@@ -15,6 +15,7 @@
     <!-- Analitika: ID'lar data-blokda, mantiq static/js/analytics.js da -->
     <script type="application/json" id="analytics-config">
 {"ga4Id": {{ GA4_ID | tojson }},
+ "yandexMetrikaId": {{ YANDEX_METRIKA_ID | tojson }},
  "googleAdsId": {{ GOOGLE_ADS_ID | tojson }},
  "facebookPixelId": {{ FACEBOOK_PIXEL_ID | tojson }}}
     </script>
@@ -24,6 +25,9 @@
     {% endif %}
     {% if GOOGLE_ADS_ID %}
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ GOOGLE_ADS_ID }}"></script>
+    {% endif %}
+    {% if YANDEX_METRIKA_ID %}
+    <noscript><img src="https://mc.yandex.ru/watch/{{ YANDEX_METRIKA_ID }}" alt="" class="is-51"></noscript>
     {% endif %}
     {% if FACEBOOK_PIXEL_ID %}
     <noscript><img height="1" width="1" alt=""

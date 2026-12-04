@@ -48,3 +48,20 @@ class Lead(db.Model):
             'source': self.source,
             'created_at': self.created_at.isoformat() if self.created_at else None,
         }
+
+
+class TrafficStat(db.Model):
+    """Google, Yandex, AI-qidiruv va boshqa kanallar bo'yicha kunlik tashrif statistikasi."""
+    __tablename__ = 'traffic_stat'
+    __table_args__ = (
+        db.UniqueConstraint('day', 'source', 'path', name='uq_traffic_day_source_path'),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    day = db.Column(db.Date, nullable=False, index=True)
+    source = db.Column(db.String(32), nullable=False, index=True)
+    path = db.Column(db.String(200), nullable=False)
+    visits = db.Column(db.Integer, nullable=False, default=0)
+
+    def __repr__(self):
+        return f'<TrafficStat {self.day} {self.source} {self.path}: {self.visits}>'
