@@ -2341,7 +2341,7 @@ footer {
 @media (max-width: 768px) {
     header {
         margin: 6px;
-        padding: 8px 12px;
+        padding: 10px 12px;
         position: sticky;
         top: 6px;
         border-radius: var(--radius-lg);
@@ -2350,21 +2350,30 @@ footer {
     .header-content {
         flex-wrap: wrap !important;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         align-items: center;
     }
 
+    .logo {
+        order: 1;
+        flex-shrink: 0;
+    }
+
+    .logo a {
+        gap: 8px;
+    }
+
     .logo-icon {
-        font-size: 1.3rem;
+        font-size: 1.2rem;
     }
 
     .logo-img {
-        width: 38px;
-        height: 38px;
+        width: 32px;
+        height: 32px;
     }
 
     .logo-text {
-        font-size: 1.3rem;
+        font-size: 1.1rem;
     }
 
     /* ========== HAMBURGER MENU BUTTON ========== */
@@ -2373,16 +2382,19 @@ footer {
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        gap: 5px;
-        width: 40px;
-        height: 40px;
+        gap: 4px;
+        width: 36px;
+        height: 36px;
+        min-width: 36px !important;
+        min-height: 36px !important;
         background: var(--bg-elevated);
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         cursor: pointer;
         z-index: 110;
         transition: var(--transition-smooth);
-        order: 2;
+        order: 3;
+        flex-shrink: 0;
     }
 
     .mobile-menu-toggle:hover {
@@ -2391,8 +2403,8 @@ footer {
     }
 
     .hamburger-line {
-        width: 24px;
-        height: 2.5px;
+        width: 18px;
+        height: 2px;
         background: var(--text-primary);
         border-radius: 2px;
         transition: all 0.3s ease;
@@ -2417,7 +2429,7 @@ footer {
         display: none;
         flex-direction: column;
         width: 100%;
-        order: 3;
+        order: 4;
         gap: 4px;
         margin-top: 12px;
         padding-top: 12px;
@@ -2466,8 +2478,32 @@ footer {
 
     .social-icons {
         margin-left: auto;
-        margin-right: 10px;
-        order: 1;
+        margin-right: 0;
+        order: 2;
+        gap: 6px;
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .social-icons .theme-toggle {
+        width: 32px;
+        height: 32px;
+        min-width: 32px !important;
+        min-height: 32px !important;
+        font-size: 0.9rem;
+    }
+
+    .social-icons .lang-switcher {
+        padding: 2px;
+        font-size: 0.68rem;
+    }
+
+    .social-icons .lang-link {
+        padding: 4px 6px !important;
+        margin: 0 !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
     }
 
     .hero {
@@ -2671,7 +2707,11 @@ footer {
 }
 
 /* Very Small Devices */
-@media (max-width: 400px) {
+@media (max-width: 420px) {
+    #notify-btn {
+        display: none !important;
+    }
+
     .logo-img {
         width: 32px;
         height: 32px;
@@ -2682,12 +2722,12 @@ footer {
     }
 
     header {
-        padding: 6px 8px;
+        padding: 8px 10px;
     }
 
     nav a {
-        padding: 6px 10px;
-        font-size: 0.8rem;
+        padding: 12px 14px;
+        font-size: 0.95rem;
     }
 }
 

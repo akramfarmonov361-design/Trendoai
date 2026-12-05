@@ -65,7 +65,7 @@
             }
             orderForm.scrollIntoView({ behavior: 'smooth' });
         } else {
-            window.location.href = `/order?service=${encodeURIComponent(serviceName)}&budget=${encodeURIComponent(costText)}`;
+            window.location.href = `/order?service=${encodeURIComponent(serviceName)}&budget=${encodeURIComponent(costText)}&days=${encodeURIComponent(daysText)}`;
         }
     }
 

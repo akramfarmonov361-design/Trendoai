@@ -5,6 +5,8 @@
     document.addEventListener('DOMContentLoaded', function () {
         const urlParams = new URLSearchParams(window.location.search);
         const serviceParam = urlParams.get('service');
+        const budgetParam = urlParams.get('budget');
+        const daysParam = urlParams.get('days');
         const projectParam = urlParams.get('project');
         const titleParam = urlParams.get('title');
 
@@ -13,16 +15,21 @@
             if (serviceSelect) {
                 const serviceMap = {
                     web: 'web_site',
+                    'web sayt': 'web_site',
                     'veb-saytlar': 'web_site',
                     bot: 'telegram_bot',
+                    'telegram bot': 'telegram_bot',
                     'telegram-botlar': 'telegram_bot',
                     ai: 'ai_chatbot',
+                    'ai chatbot': 'ai_chatbot',
                     'ai-chatbotlar': 'ai_chatbot',
                     target: 'target_ads',
+                    'target reklama': 'target_ads',
                     'target-reklama': 'target_ads',
                     mobile: 'other',
                 };
-                serviceSelect.value = serviceMap[serviceParam] || serviceParam;
+                const normalizedService = serviceParam.trim().toLowerCase();
+                serviceSelect.value = serviceMap[normalizedService] || serviceParam;
                 // AddToCart event if coming from service page
                 if (typeof fbq !== 'undefined') {
                     fbq('track', 'AddToCart', {
@@ -33,10 +40,24 @@
             }
         }
 
+        if (budgetParam) {
+            const budgetSelect = document.getElementById('budget');
+            const numericBudget = parseInt(budgetParam.replace(/[^0-9]/g, ''), 10);
+            if (budgetSelect && !Number.isNaN(numericBudget) && numericBudget > 0) {
+                if (numericBudget < 800000) budgetSelect.value = '300k-800k';
+                else if (numericBudget < 1500000) budgetSelect.value = '800k-1.5m';
+                else if (numericBudget <= 3000000) budgetSelect.value = '1.5m-3m';
+                else if (numericBudget <= 5000000) budgetSelect.value = '3m-5m';
+                else budgetSelect.value = '5m+';
+            }
+        }
+
         const projectLabel = (titleParam || projectParam || '').trim();
-        if (projectLabel) {
-            const messageInput = document.getElementById('message');
-            if (messageInput && !messageInput.value.trim()) {
+        const messageInput = document.getElementById('message');
+        if (messageInput && !messageInput.value.trim()) {
+            if (budgetParam && serviceParam) {
+                messageInput.value = `Kalkulyatordan hisoblangan loyiha:\n- Yo'nalish: ${serviceParam}\n- Taxminiy smeta: ${budgetParam}` + (daysParam ? `\n- Muddat: ${daysParam}` : '');
+            } else if (projectLabel) {
                 messageInput.value = `Salom! Men "${projectLabel}" loyihasiga o'xshash tizimni o'z biznesim uchun buyurtma qilmoqchiman. Narx va muddat bo'yicha ma'lumot bersangiz.`;
             }
         }
